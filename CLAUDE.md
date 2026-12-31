@@ -9,11 +9,14 @@ App web de finanzas personales: la modernización de un archivo de Excel. Uso pe
 Usar siempre Bun, nunca npm, pnpm ni yarn.
 
 - `bun run dev`: servidor de desarrollo
-- `bun test`: tests (`bun:test`)
+- `bun run test`: tests de `src/`, no necesitan la base
+- `bun run test:db`: tests contra la base local
+- `bun run db:start` / `db:stop`: enciende o apaga Supabase local. Panel en <http://127.0.0.1:54323>
+- `bun run db:generate --name <nombre>`: crea la migración. `db:migrate` la aplica y `db:reset` recrea la base
 - `bun run typecheck`: tipos
 - `bun run lint`: Biome (lint y formato)
 - `bun run format`: aplicar formato
-- `bun run build`: build de producción
+- `bun run build`: build de producción; falla si una variable llega al navegador
 
 ## Stack
 
@@ -66,6 +69,8 @@ El repositorio es público.
 
 ## Git
 
+- Flujo: `feature/<spec>` → PR a `develop` (squash) → PR a `main` (merge) cuando se va a publicar. `main` y `develop` están protegidas: nada entra sin PR.
+- Una rama por spec, creada desde `develop`. Nunca commits directos en `develop` ni `main`.
 - Cada cambio terminado lleva su commit, solo en local.
-- Nunca hacer push por cuenta propia. Después del commit, preguntar si se sube al repositorio y esperar la respuesta.
-- Un sí vale solo para ese push, no para los siguientes.
+- Nunca hacer push, ni abrir o fusionar un PR, por cuenta propia. Después del commit, preguntar si se sube al repositorio y esperar la respuesta.
+- Un sí vale solo para esa acción, no para las siguientes.
