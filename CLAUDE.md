@@ -49,3 +49,9 @@ El repositorio es público.
 - Interfaz en español; código (variables, funciones, archivos) en inglés.
 - Mensajes de commit en español, con Conventional Commits (`feat:`, `fix:`, `chore:`).
 - Una funcionalidad a la vez. Revisar los cambios de interfaz en tamaño de PC y de celular.
+
+## Git
+
+- Cada cambio terminado lleva su commit, solo en local.
+- Nunca hacer push por cuenta propia. Después del commit, preguntar si se sube al repositorio y esperar la respuesta.
+- Un sí vale solo para ese push, no para los siguientes.
