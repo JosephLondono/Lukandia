@@ -55,9 +55,11 @@ El repositorio es público.
 - Lo extraído se documenta sin valores reales: ni montos, ni nombres de cuentas, bancos o personas.
 - Cualquier otro archivo personal también va en `private/`.
 - Claves solo en `.env.local`.
+- Todas las variables son secretas y se leen solo en el servidor. No usar `NEXT_PUBLIC_` sin aprobación del usuario.
 
 ## Forma de trabajo
 
+- Por specs, en `docs/specs/`. No construir una parte hasta que el usuario apruebe su spec, y actualizar su estado en `docs/specs/README.md`.
 - Interfaz en español; código (variables, funciones, archivos) en inglés.
 - Mensajes de commit en español, con Conventional Commits (`feat:`, `fix:`, `chore:`).
 - Una funcionalidad a la vez. Revisar los cambios de interfaz en tamaño de PC y de celular.
