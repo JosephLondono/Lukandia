@@ -48,3 +48,7 @@ next-env.d.ts
 *.ods
 *.csv
 /private/
+
+# claude
+.claude/settings.local.json
+.playwright-mcp/

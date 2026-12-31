@@ -1,0 +1,51 @@
+# Lukandia
+
+App web de finanzas personales: la modernización de un archivo de Excel. Uso personal al inicio, pensada para PC y celular (PWA).
+
+@AGENTS.md
+
+## Comandos
+
+Usar siempre Bun, nunca npm, pnpm ni yarn.
+
+- `bun run dev`: servidor de desarrollo
+- `bun test`: tests (`bun:test`)
+- `bun run typecheck`: tipos
+- `bun run lint`: Biome (lint y formato)
+- `bun run format`: aplicar formato
+- `bun run build`: build de producción
+
+## Stack
+
+- En uso: Next.js (App Router), React, TypeScript estricto, Tailwind, Biome, Bun.
+- Decidido, se agrega cuando haga falta: Supabase (PostgreSQL y login), Zod, shadcn/ui, Recharts, Vercel.
+- Un solo proyecto: front y back juntos en Next.js. No separar en servicios ni monorepo.
+
+## Estructura
+
+- `src/app/`: pantallas y rutas
+- `src/components/`: interfaz
+- `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
+- `src/data/`: acceso a datos
+
+Las carpetas se crean cuando se necesiten.
+
+## Reglas de negocio
+
+- Dinero: nunca decimales flotantes. Enteros en la unidad mínima de la moneda, o `numeric` en PostgreSQL.
+- Todo cálculo de `src/domain/` lleva tests, junto al archivo (`balance.ts`, `balance.test.ts`).
+- Todo registro pertenece a un usuario, y cada tabla de Supabase lleva RLS.
+
+## Privacidad
+
+El repositorio es público.
+
+- Solo datos inventados en código, tests, capturas y documentación. Nunca montos, cuentas ni nombres del Excel real.
+- El Excel y cualquier archivo personal van en `private/`, que Git ignora.
+- Claves solo en `.env.local`.
+
+## Forma de trabajo
+
+- Interfaz en español; código (variables, funciones, archivos) en inglés.
+- Mensajes de commit en español, con Conventional Commits (`feat:`, `fix:`, `chore:`).
+- Una funcionalidad a la vez. Revisar los cambios de interfaz en tamaño de PC y de celular.
