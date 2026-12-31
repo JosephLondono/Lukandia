@@ -18,7 +18,7 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 ## Stack
 
 - En uso: Next.js (App Router), React, TypeScript estricto, Tailwind, Biome, Bun.
-- Decidido, se agrega cuando haga falta: Supabase (PostgreSQL y login), Zod, shadcn/ui, Recharts, Vercel.
+- Decidido, se agrega cuando haga falta: Supabase (PostgreSQL y login con Google), Drizzle, Zod, shadcn/ui, Recharts, Vercel.
 - Un solo proyecto: front y back juntos en Next.js. No separar en servicios ni monorepo.
 
 ## Estructura
@@ -26,7 +26,8 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 - `src/app/`: pantallas y rutas
 - `src/components/`: interfaz
 - `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
-- `src/data/`: acceso a datos
+- `src/data/`: acceso a datos (Drizzle)
+- `docs/mer.drawio`: modelo de datos. Actualizarlo cuando cambien las tablas
 
 Las carpetas se crean cuando se necesiten.
 
@@ -35,12 +36,13 @@ Las carpetas se crean cuando se necesiten.
 - Dinero: nunca decimales flotantes. Enteros en la unidad mínima de la moneda, o `numeric` en PostgreSQL.
 - Todo cálculo de `src/domain/` lleva tests, junto al archivo (`balance.ts`, `balance.test.ts`).
 - Todo registro pertenece a un usuario, y cada tabla de Supabase lleva RLS.
+- SDK de Supabase solo para login y sesión; las consultas van con Drizzle, siempre en el servidor. Drizzle se conecta directo a la base: cada consulta corre en una transacción con el rol y el usuario de la sesión, para que RLS se aplique.
 
 ## Ambientes
 
 - **Dev:** Supabase local con el CLI y Podman (no Docker). Solo datos inventados.
 - **Prod:** un proyecto de Supabase en la nube, con los datos reales. No hay QA.
-- Las tablas cambian solo con migraciones en `supabase/migrations/`, nunca a mano en el panel. Primero en dev, después en prod.
+- Las tablas se definen en Drizzle y cambian solo con las migraciones que genera en `supabase/migrations/`, nunca a mano en el panel. Primero en dev, después en prod.
 - Claude trabaja solo contra dev. No conectar el MCP ni el CLI a prod sin que el usuario lo pida.
 - Claves de dev en `.env.local`; las de prod, solo en Vercel.
 
