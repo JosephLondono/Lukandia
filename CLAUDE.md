@@ -36,12 +36,22 @@ Las carpetas se crean cuando se necesiten.
 - Todo cálculo de `src/domain/` lleva tests, junto al archivo (`balance.ts`, `balance.test.ts`).
 - Todo registro pertenece a un usuario, y cada tabla de Supabase lleva RLS.
 
+## Ambientes
+
+- **Dev:** Supabase local con el CLI y Podman (no Docker). Solo datos inventados.
+- **Prod:** un proyecto de Supabase en la nube, con los datos reales. No hay QA.
+- Las tablas cambian solo con migraciones en `supabase/migrations/`, nunca a mano en el panel. Primero en dev, después en prod.
+- Claude trabaja solo contra dev. No conectar el MCP ni el CLI a prod sin que el usuario lo pida.
+- Claves de dev en `.env.local`; las de prod, solo en Vercel.
+
 ## Privacidad
 
 El repositorio es público.
 
 - Solo datos inventados en código, tests, capturas y documentación. Nunca montos, cuentas ni nombres del Excel real.
-- El Excel y cualquier archivo personal van en `private/`, que Git ignora.
+- El Excel es una fuente temporal: se pone en `private/` (ignorada por Git), se extraen de él reglas, fórmulas y estructura de tablas, y después el usuario lo borra. La app no lo lee ni depende de él.
+- Lo extraído se documenta sin valores reales: ni montos, ni nombres de cuentas, bancos o personas.
+- Cualquier otro archivo personal también va en `private/`.
 - Claves solo en `.env.local`.
 
 ## Forma de trabajo
