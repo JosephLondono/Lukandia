@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   appleWebApp: { title: "Lukandia" },
   // Es una app privada: no debe aparecer en buscadores.
   robots: { index: false, follow: false },
+  // Demuestra a Google Search Console que el sitio es nuestro. Es pública y no
+  // se puede quitar: sin ella se pierde la verificación.
+  verification: { google: "HcD3s80uYmbTiuwHKjbl-E_PmPJwMtOHjWaO1U9J5Qo" },
 };
 
 export const viewport: Viewport = {
