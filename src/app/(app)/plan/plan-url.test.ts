@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { countMonths, semesterOf } from "@/domain/dates";
-import { moveEnd, planFromUrl, planHref, shiftRange } from "./plan-url";
+import { moveStart, planFromUrl, planHref, shiftRange } from "./plan-url";
 
 const NOW = "2030-03-01";
 const range = (from: string, to: string) => ({
@@ -36,22 +36,10 @@ test("los semestres van de enero a junio y de julio a diciembre", () => {
   expect(shiftRange(first, -1)).toEqual(range("2029-07", "2029-12"));
 });
 
-test("mover un extremo nunca deja el rango al revés ni muy largo", () => {
+test("mover el inicio nunca deja el rango al revés ni muy largo", () => {
   const start = range("2030-03", "2030-07");
   expect(countMonths(start)).toBe(5);
-  expect(moveEnd(start, "from", "2030-05-01")).toEqual(
-    range("2030-05", "2030-07"),
-  );
-  expect(moveEnd(start, "from", "2030-09-01")).toEqual(
-    range("2030-09", "2030-09"),
-  );
-  expect(moveEnd(start, "to", "2030-01-01")).toEqual(
-    range("2030-01", "2030-01"),
-  );
-  expect(moveEnd(start, "to", "2035-01-01")).toEqual(
-    range("2033-02", "2035-01"),
-  );
-  expect(moveEnd(start, "from", "2020-01-01")).toEqual(
-    range("2020-01", "2021-12"),
-  );
+  expect(moveStart(start, "2030-05-01")).toEqual(range("2030-05", "2030-07"));
+  expect(moveStart(start, "2030-09-01")).toEqual(range("2030-09", "2030-09"));
+  expect(moveStart(start, "2020-01-01")).toEqual(range("2020-01", "2021-12"));
 });

@@ -6,7 +6,7 @@
 
 ## Qué se ve
 
-- **Meses:** los próximos seis por defecto. También los próximos doce, este semestre o el próximo (enero a junio, julio a diciembre), o cualquier rango eligiendo el mes inicial y el final, hasta 24 meses.
+- **Meses:** los próximos seis por defecto. También los próximos doce, este semestre o el próximo (enero a junio, julio a diciembre), o cualquier rango eligiendo el mes inicial y el final, hasta 24 meses. El final solo ofrece meses desde el inicial.
 - **PC:** una tabla con esos meses. Filas: ingresos, gastos fijos, metas, gastos sueltos, total, sobrante y acumulado. Los nombres quedan fijos al desplazarse.
 - **Celular:** una lista de meses con ingreso, gasto y sobrante. Al tocar uno, se abre en Mes.
 - Lo pagado y lo pendiente se distinguen sin depender solo del color.

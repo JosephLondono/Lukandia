@@ -152,16 +152,19 @@ export function MonthSelect({
   label,
   value,
   from,
+  count = 144,
   onChange,
 }: {
   label: string;
   value: Month;
   /** Primer mes de la lista; si el actual es anterior, empieza en ese. */
   from: Month;
+  /** Cuántos meses ofrece. */
+  count?: number;
   onChange: (month: Month) => void;
 }) {
   const first = value < from ? value : from;
-  const months = Array.from({ length: 144 }, (_, i) => addMonths(first, i));
+  const months = Array.from({ length: count }, (_, i) => addMonths(first, i));
   if (!months.includes(value)) months.push(value);
   return (
     <select

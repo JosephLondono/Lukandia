@@ -11,7 +11,13 @@ import {
   type MonthRange,
   semesterOf,
 } from "@/domain/dates";
-import { moveEnd, nextMonths, planHref, shiftRange } from "./plan-url";
+import {
+  MAX_MONTHS,
+  moveStart,
+  nextMonths,
+  planHref,
+  shiftRange,
+} from "./plan-url";
 
 const link =
   "inline-flex h-12 items-center rounded-lg px-3 text-sm hover:bg-surface-hover";
@@ -31,8 +37,7 @@ export function RangePicker({
   const semester = semesterOf(current);
   const count = countMonths(shown);
 
-  function change(end: "from" | "to", month: Month) {
-    const next = moveEnd(shown, end, month);
+  function change(next: MonthRange) {
     startTransition(() => {
       setShown(next);
       router.push(planHref(next));
@@ -53,14 +58,16 @@ export function RangePicker({
         <End
           label="Desde"
           value={shown.from}
-          current={current}
-          onChange={(month) => change("from", month)}
+          first={addMonths(current, -60)}
+          onChange={(month) => change(moveStart(shown, month))}
         />
         <End
           label="Hasta"
           value={shown.to}
-          current={current}
-          onChange={(month) => change("to", month)}
+          // Solo meses válidos: nunca antes de "Desde".
+          first={shown.from}
+          count={MAX_MONTHS}
+          onChange={(month) => change({ from: shown.from, to: month })}
         />
         <output className="flex h-12 items-center text-sm text-muted">
           {pending ? "Cargando…" : count === 1 ? "1 mes" : `${count} meses`}
@@ -96,12 +103,14 @@ export function RangePicker({
 function End({
   label,
   value,
-  current,
+  first,
+  count,
   onChange,
 }: {
   label: string;
   value: Month;
-  current: Month;
+  first: Month;
+  count?: number;
   onChange: (month: Month) => void;
 }) {
   return (
@@ -112,7 +121,8 @@ function End({
       <MonthSelect
         label={label}
         value={value}
-        from={addMonths(current, -60)}
+        from={first}
+        count={count}
         onChange={onChange}
       />
     </div>

@@ -30,21 +30,9 @@ export function planFromUrl(
   return limit({ from, to });
 }
 
-/**
- * Cambia un extremo del rango. Si queda al revés, el otro extremo se mueve al
- * mismo mes; si queda muy largo, se acerca.
- */
-export function moveEnd(
-  range: MonthRange,
-  end: "from" | "to",
-  month: Month,
-): MonthRange {
-  if (end === "from") {
-    return limit({ from: month, to: month > range.to ? month : range.to });
-  }
-  const from = month < range.from ? month : range.from;
-  const earliest = addMonths(month, 1 - MAX_MONTHS);
-  return { from: from < earliest ? earliest : from, to: month };
+/** Cambia el inicio. Si queda después del final, el final pasa a ese mes. */
+export function moveStart(range: MonthRange, from: Month): MonthRange {
+  return limit({ from, to: from > range.to ? from : range.to });
 }
 
 /** El mismo tamaño de rango, justo antes (-1) o justo después (1). */
