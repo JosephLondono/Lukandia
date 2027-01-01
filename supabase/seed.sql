@@ -31,7 +31,7 @@ FROM new_user;
 DO $$
 DECLARE
   owner uuid := '00000000-0000-4000-8000-000000000001';
-  this_month date := date_trunc('month', now())::date;
+  this_month date := date_trunc('month', now() AT TIME ZONE 'America/Bogota')::date;
   first_month date := (this_month - interval '5 months')::date;
   last_month date := (this_month - interval '1 month')::date;
   loan uuid := gen_random_uuid();

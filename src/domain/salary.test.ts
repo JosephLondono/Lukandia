@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { salaryForMonth } from "./salary";
+import { rateOn, salaryForMonth, salaryPeriods, withRate } from "./salary";
 
 const rates = [
   { monthlyAmount: 6_000, effectiveFrom: "2030-06-11" },
@@ -40,4 +40,31 @@ test("admite varios cambios en un mes, y el día 31 cuenta desde el siguiente", 
     { monthlyAmount: 6_000, effectiveFrom: "2030-01-31" },
   ];
   expect(salaryForMonth(last, "2030-01-01")).toBe(3_000);
+});
+
+test("explica los días de cada salario en un mes con cambio", () => {
+  const rates = [
+    { monthlyAmount: 3_000_000, effectiveFrom: "2030-01-01" },
+    { monthlyAmount: 3_300_000, effectiveFrom: "2030-03-16" },
+  ];
+  expect(salaryPeriods(rates, "2030-03-01")).toEqual([
+    { days: 15, monthlyAmount: 3_000_000 },
+    { days: 15, monthlyAmount: 3_300_000 },
+  ]);
+  expect(salaryPeriods(rates, "2030-04-01")).toEqual([
+    { days: 30, monthlyAmount: 3_300_000 },
+  ]);
+  expect(salaryPeriods(rates, "2029-12-01")).toEqual([]);
+});
+
+test("encuentra el salario vigente y reemplaza el de la misma fecha", () => {
+  const rates = [
+    { monthlyAmount: 200, effectiveFrom: "2030-06-01" },
+    { monthlyAmount: 100, effectiveFrom: "2030-01-01" },
+  ];
+  expect(rateOn(rates, "2029-12-31")).toBeNull();
+  expect(rateOn(rates, "2030-05-31")?.monthlyAmount).toBe(100);
+  expect(rateOn(rates, "2030-06-01")?.monthlyAmount).toBe(200);
+  const added = { monthlyAmount: 300, effectiveFrom: "2030-06-01" };
+  expect(withRate(rates, added)).toEqual([rates[1], added]);
 });
