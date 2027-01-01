@@ -5,14 +5,14 @@ Cada parte de la app tiene su spec. Se construye una a la vez, solo después de 
 | # | Spec | Al terminar puedes | Estado |
 |---|---|---|---|
 | 0 | Cálculos de finanzas (`src/domain/`) | Confiar en las cuentas | Hecha |
-| 1 | [Base de datos y conexión](01-base-de-datos.md) | Encender la app conectada a su base | Propuesta |
-| 2 | [Login con Google](02-auth.md) | Entrar solo tú | Propuesta |
-| 3 | [Tablas y seguridad](03-tablas.md) | Guardar datos sin riesgo de mezclarlos | Propuesta |
-| 4 | [Ajustes: salario y gastos fijos](04-ajustes.md) | Registrar lo que se repite cada mes | Propuesta |
-| 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Propuesta |
-| 6 | [Metas](06-metas.md) | Manejar deudas, ahorros y compras | Propuesta |
-| 7 | [Plan](07-plan.md) | Ver varios meses a la vez, como en el Excel | Propuesta |
-| 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | Propuesta |
+| 1 | [Base de datos y conexión](01-base-de-datos.md) | Encender la app conectada a su base | Hecha |
+| 2 | [Login con Google](02-auth.md) | Entrar solo tú | Hecha |
+| 3 | [Tablas y seguridad](03-tablas.md) | Guardar datos sin riesgo de mezclarlos | Hecha |
+| 4 | [Ajustes: salario y gastos fijos](04-ajustes.md) | Registrar lo que se repite cada mes | Hecha |
+| 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Hecha |
+| 6 | [Metas](06-metas.md) | Manejar deudas, ahorros y compras | Hecha |
+| 7 | [Plan](07-plan.md) | Ver varios meses a la vez, como en el Excel | Hecha |
+| 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | En curso |
 
 Estados: Propuesta → Aprobada → En curso → Hecha. Cada spec depende de las anteriores.
 

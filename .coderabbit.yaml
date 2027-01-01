@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: es
+reviews:
+  profile: chill
+  # El resumen va en un comentario, sin tocar la descripción del PR.
+  high_level_summary_in_walkthrough: true
+  auto_review:
+    enabled: true
+    # Por defecto solo cubre los PR hacia main.
+    base_branches: ["^develop$"]
+  path_filters:
+    - "!bun.lock"
+    - "!docs/mer.drawio"

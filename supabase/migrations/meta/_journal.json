@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798759456260,
+      "tag": "20261231232416_app_server_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798769588308,
+      "tag": "20270101021308_allowed_emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798771142680,
+      "tag": "20270101023902_finance_tables",
+      "breakpoints": true
+    }
+  ]
+}

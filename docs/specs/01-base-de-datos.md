@@ -55,13 +55,15 @@ Se ejecuta en `src/instrumentation.ts`, antes de atender peticiones:
 
 - `supabase/config.jsonc`, `supabase/migrations/`
 - `drizzle.config.ts`
-- `src/env.ts`
+- `src/env.ts`, `src/env-schema.ts`
 - `src/data/db.ts`, `src/data/schema.ts`
-- `src/instrumentation.ts`, `src/data/check-connections.ts`
+- `src/instrumentation.ts`, `src/data/startup.ts`, `src/data/check-connections.ts`
 - `src/app/api/health/route.ts`
+- `scripts/db-start.ts`, `scripts/check-bundle.ts`
+- `tests/db/`
 - `.env.example`
 
-Comandos nuevos: `db:start`, `db:stop`, `db:reset`, `db:generate`, `db:studio`.
+Comandos nuevos: `db:start`, `db:stop`, `db:reset`, `db:generate`, `db:migrate`, `test:db`. Studio queda en <http://127.0.0.1:54323>.
 
 ## Pasos
 
@@ -72,15 +74,15 @@ Comandos nuevos: `db:start`, `db:stop`, `db:reset`, `db:generate`, `db:studio`.
 
 ## Criterios de aceptación
 
-- [ ] `bun run db:start` y `bun run dev` dejan la app funcionando.
-- [ ] Con la base apagada, la app no arranca en desarrollo y el mensaje dice qué hacer.
-- [ ] Si falta una variable o está mal escrita, el mensaje la nombra sin mostrar su valor.
-- [ ] `bun run db:reset` recrea la base desde cero solo con las migraciones.
-- [ ] Una consulta sin usuario indicado es rechazada por la base.
-- [ ] `bun run build` funciona sin la base encendida.
-- [ ] Los archivos que recibe el navegador no contienen ninguna variable ni su valor, y un test lo comprueba.
-- [ ] No existe ninguna variable `NEXT_PUBLIC_`.
-- [ ] Tests, tipos y lint pasan.
+- [x] `bun run db:start` y `bun run dev` dejan la app funcionando.
+- [x] Con la base apagada, la app no arranca en desarrollo y el mensaje dice qué hacer.
+- [x] Si falta una variable o está mal escrita, el mensaje la nombra sin mostrar su valor.
+- [x] `bun run db:reset` recrea la base desde cero solo con las migraciones.
+- [x] Una consulta sin usuario indicado es rechazada por la base.
+- [x] `bun run build` funciona sin la base encendida.
+- [x] Los archivos que recibe el navegador no contienen ninguna variable ni su valor, y un test lo comprueba.
+- [x] No existe ninguna variable `NEXT_PUBLIC_`.
+- [x] Tests, tipos y lint pasan.
 
 ## Riesgos
 

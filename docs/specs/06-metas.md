@@ -39,6 +39,9 @@ Los abonos aparecen también en la pantalla Mes y se pueden pagar desde ahí. Es
 - Pagar y reacomodar ocurre en una sola transacción: se guarda todo o nada.
 - Comprar lo ahorrado no crea otro gasto. Si costó más, la diferencia se agrega como gasto del mes; si costó menos, se corrige el total.
 - Varios abonos de una misma meta pueden caer en el mismo mes.
+- Un abono nuevo nunca cae en un mes que ya pasó, aunque se pague uno atrasado.
+- Deshacer justo después de pagar deja el plan exactamente como estaba. Deshacerlo más tarde ajusta los pendientes para que sumen el total.
+- Una deuda o un ahorro se cierran solos al completarse; una compra, con "Ya lo compré". Una meta sin pagos se puede borrar.
 
 ## Pasos
 
@@ -49,8 +52,8 @@ Los abonos aparecen también en la pantalla Mes y se pueden pagar desde ahí. Es
 
 ## Criterios de aceptación
 
-- [ ] 500.000 en dos meses, pagando 100.000 el primero, queda en 100.000, 250.000 y 150.000.
-- [ ] Un celular de 2.000.000 a 1.000.000 por mes ocupa enero y febrero, y baja el sobrante de ambos.
-- [ ] Cada caso de la tabla conserva los pagos hechos y termina cuadrado.
-- [ ] Un error a mitad de un pago no deja cambios a medias.
-- [ ] La suma de los abonos en Mes y en Metas siempre coincide.
+- [x] 500.000 en dos meses, pagando 100.000 el primero, queda en 100.000, 250.000 y 150.000.
+- [x] Un celular de 2.000.000 a 1.000.000 por mes ocupa enero y febrero, y baja el sobrante de ambos.
+- [x] Cada caso de la tabla conserva los pagos hechos y termina cuadrado.
+- [x] Un error a mitad de un pago no deja cambios a medias.
+- [x] La suma de los abonos en Mes y en Metas siempre coincide.

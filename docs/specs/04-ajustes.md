@@ -11,7 +11,7 @@
 
 ## Navegación
 
-- **Celular:** barra inferior con Mes, Metas, Plan y Ajustes.
+- **Celular:** barra inferior con Mes, Metas, Plan y Ajustes. Las que aún no existen dicen que no están listas.
 - **PC:** la misma navegación, en una barra lateral.
 
 ## Salario
@@ -24,9 +24,10 @@
 ## Gastos fijos
 
 - Nombre, valor, mes de inicio, mes final opcional y grupo opcional.
-- El **grupo** suma varios gastos bajo un nombre, como hacía el Excel.
+- El **grupo** suma varios gastos bajo un nombre, como hacía el Excel. No se repite: mayúsculas, tildes y espacios no crean otro.
 - "Cambiar valor" pide desde qué mes, y muestra el antes y el después.
-- "Terminar" fija el último mes; no borra los anteriores.
+- "Terminar" fija el último mes; no borra los anteriores. Se puede reactivar quitándolo en "Corregir datos".
+- "Borrar" es para un gasto creado por error. Si ya tiene pagos, solo se puede terminar.
 
 ## Corregir no es cambiar
 
@@ -41,9 +42,9 @@
 
 ## Criterios de aceptación
 
-- [ ] Un aumento desde una fecha no cambia los meses anteriores.
-- [ ] Un cambio a mitad de mes muestra el cálculo por días antes de guardar.
-- [ ] Un gasto fijo terminado deja de aparecer después de su último mes.
-- [ ] El total de un grupo es la suma de sus gastos.
-- [ ] Todo se puede hacer con una mano en el celular, con teclado numérico para los montos.
-- [ ] Al escribir un monto se ven los puntos de miles.
+- [x] Un aumento desde una fecha no cambia los meses anteriores.
+- [x] Un cambio a mitad de mes muestra el cálculo por días antes de guardar.
+- [x] Un gasto fijo terminado deja de aparecer después de su último mes.
+- [x] El total de un grupo es la suma de sus gastos.
+- [x] Todo se puede hacer con una mano en el celular, con teclado numérico para los montos.
+- [x] Al escribir un monto se ven los puntos de miles.
