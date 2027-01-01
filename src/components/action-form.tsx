@@ -45,6 +45,7 @@ export function ActionForm({
   onDone,
   submitLabel,
   focusSubmit,
+  disabled = false,
   children,
 }: {
   action: Action;
@@ -52,6 +53,8 @@ export function ActionForm({
   submitLabel: string;
   /** Para confirmar sin abrir el teclado. */
   focusSubmit?: boolean;
+  /** Mientras falte algo para poder guardar. */
+  disabled?: boolean;
   children: ReactNode;
 }) {
   const { error, pending, run } = useAction(action, onDone);
@@ -59,13 +62,17 @@ export function ActionForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (!pending) run(new FormData(event.currentTarget));
+        if (!pending && !disabled) run(new FormData(event.currentTarget));
       }}
       className="flex flex-col gap-5"
     >
       {children}
       <ErrorMessage text={error} />
-      <Button type="submit" disabled={pending} data-autofocus={focusSubmit}>
+      <Button
+        type="submit"
+        disabled={pending || disabled}
+        data-autofocus={focusSubmit}
+      >
         {pending ? "Guardando…" : submitLabel}
       </Button>
     </form>

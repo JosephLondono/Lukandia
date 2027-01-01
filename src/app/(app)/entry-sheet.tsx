@@ -29,11 +29,11 @@ type Props = {
   onDone: (undoable?: Undoable) => void;
 };
 
-/** Un gasto del mes: pagarlo, omitirlo, corregirlo o deshacerlo. */
+/** Un gasto del mes que no es abono: pagarlo, omitirlo, corregirlo o deshacerlo. */
 export function EntrySheet({ entry, today, onClose, onDone }: Props) {
   const [correcting, setCorrecting] = useState(false);
   const fields = { month: entry.month, key: entryKey(entry) };
-  const isLoose = !entry.goalId && !entry.recurringExpenseId;
+  const isLoose = !entry.recurringExpenseId;
   const done = () => onDone();
   const undoable = (text: string): Undoable => ({
     id: Date.now(),
@@ -67,15 +67,13 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
               label="Omitir este mes"
             />
           )}
-          {!entry.goalId && (
-            <Button
-              variant="secondary"
-              className="mt-3 w-full"
-              onClick={() => setCorrecting(true)}
-            >
-              {isLoose ? "Corregir" : "Cambiar el valor de este mes"}
-            </Button>
-          )}
+          <Button
+            variant="secondary"
+            className="mt-3 w-full"
+            onClick={() => setCorrecting(true)}
+          >
+            {isLoose ? "Corregir" : "Cambiar el valor de este mes"}
+          </Button>
         </>
       )}
 
@@ -95,11 +93,7 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
 
       {entry.status === "paid" && (
         <>
-          {entry.goalId ? (
-            <p>Pagaste {formatMoney(entry.actualAmount ?? 0)}.</p>
-          ) : (
-            <PaidForm entry={entry} isLoose={isLoose} onDone={done} />
-          )}
+          <PaidForm entry={entry} isLoose={isLoose} onDone={done} />
           <ActionButton
             action={undoExpense}
             fields={fields}
@@ -147,21 +141,12 @@ function PayForm({
       focusSubmit
     >
       <Target entry={entry} />
-      {entry.goalId ? (
-        <>
-          <input type="hidden" name="amount" value={planned} />
-          <p className="text-sm text-muted">
-            Es un abono a una meta. Por ahora se paga completo.
-          </p>
-        </>
-      ) : (
-        <MoneyField
-          label="Cuánto pagaste"
-          name="amount"
-          value={amount}
-          onChange={setAmount}
-        />
-      )}
+      <MoneyField
+        label="Cuánto pagaste"
+        name="amount"
+        value={amount}
+        onChange={setAmount}
+      />
       <DateField label="Cuándo" defaultValue={today} />
     </ActionForm>
   );

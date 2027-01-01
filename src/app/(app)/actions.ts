@@ -23,8 +23,9 @@ import { loadMonth } from "@/data/month";
 import type { Transaction } from "@/data/run-as-user";
 import type { Month } from "@/domain/dates";
 import { entryKey, incomeKey } from "@/domain/month-view";
+import { Rejected } from "@/domain/rejected";
 import { date, money, month, name, optionalDate } from "./inputs";
-import { createSave, Rejected } from "./save";
+import { createSave } from "./save";
 
 const save = createSave("/", {});
 
@@ -39,6 +40,8 @@ async function findEntry(tx: Transaction, month: Month, key: string) {
   const { entries } = await loadMonth(tx, month);
   const entry = entries.find((item) => entryKey(item) === key);
   if (!entry) throw new Rejected(GONE);
+  // Cambiar un abono reacomoda los demás: tiene sus propias acciones.
+  if (entry.goalId) throw new Rejected(FROM_GOAL);
   return entry;
 }
 
@@ -54,9 +57,6 @@ const payment = target.extend({ amount: money, on: date });
 export async function pay(form: FormData) {
   return save(payment, form, async (tx, { month, key, ...paid }) => {
     const entry = await findEntry(tx, month, key);
-    if (entry.goalId && paid.amount !== entry.plannedAmount) {
-      throw new Rejected(FROM_GOAL);
-    }
     if (!(await payEntry(tx, entry, paid))) {
       throw new Rejected("Este gasto ya estaba pagado.");
     }
@@ -99,7 +99,6 @@ const correction = payment.extend({ name: name.optional() });
 export async function correctPaid(form: FormData) {
   return save(correction, form, async (tx, { month, key, ...changes }) => {
     const entry = await findEntry(tx, month, key);
-    if (entry.goalId) throw new Rejected(FROM_GOAL);
     // El nombre de un gasto fijo se cambia en Ajustes.
     const name = entry.recurringExpenseId ? undefined : changes.name;
     await correctPayment(tx, entry, { ...changes, name });
@@ -123,7 +122,6 @@ const pendingExpense = target.extend({
 export async function correctPendingExpense(form: FormData) {
   return save(pendingExpense, form, async (tx, { month, key, ...changes }) => {
     const entry = await findEntry(tx, month, key);
-    if (entry.goalId) throw new Rejected(FROM_GOAL);
     if (entry.recurringExpenseId) {
       await setMonthAmount(tx, entry, changes.amount);
     } else {
@@ -145,7 +143,6 @@ export async function correctPendingIncome(form: FormData) {
 export async function removeExpense(form: FormData) {
   return save(target, form, async (tx, { month, key }) => {
     const entry = await findEntry(tx, month, key);
-    if (entry.goalId) throw new Rejected(FROM_GOAL);
     if (entry.recurringExpenseId) {
       throw new Rejected("Los gastos fijos se borran en Ajustes.");
     }

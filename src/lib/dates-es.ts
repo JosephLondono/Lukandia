@@ -30,6 +30,11 @@ export function formatMonth(month: Month): string {
   return `${nameOf(month)} de ${month.slice(0, 4)}`;
 }
 
+/** `mar 2030`, para espacios pequeños. */
+export function formatMonthAbbr(month: Month): string {
+  return `${nameOf(month).slice(0, 3)} ${month.slice(0, 4)}`;
+}
+
 /** `16 de marzo de 2030` */
 export function formatDate(date: IsoDate): string {
   return `${Number(date.slice(8))} de ${formatMonth(date)}`;
