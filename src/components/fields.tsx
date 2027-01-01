@@ -162,6 +162,7 @@ export function MonthSelect({
 }) {
   const first = value < from ? value : from;
   const months = Array.from({ length: 144 }, (_, i) => addMonths(first, i));
+  if (!months.includes(value)) months.push(value);
   return (
     <select
       aria-label={label}
