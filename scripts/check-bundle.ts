@@ -3,12 +3,18 @@
 import { envNames } from "../src/env-schema";
 
 const secrets = envNames.flatMap((name) => [name, process.env[name] || name]);
-const publicFiles = [
+const listFiles = (patterns: string[]) =>
+  patterns.flatMap((pattern) => [
+    ...new Bun.Glob(pattern).scanSync({ dot: true }),
+  ]);
+const buildFiles = listFiles([
   ".next/static/**/*",
   ".next/server/app/**/*.html",
   ".next/server/app/**/*.rsc",
   ".next/server/app/**/*.body",
-].flatMap((pattern) => [...new Bun.Glob(pattern).scanSync({ dot: true })]);
+]);
+// Next.js publica esta carpeta tal cual, sin pasar por el build.
+const publicFiles = [...buildFiles, ...listFiles(["public/**/*"])];
 const problems: string[] = [];
 
 for (const path of publicFiles) {
@@ -22,7 +28,7 @@ for await (const path of new Bun.Glob("src/**/*.{ts,tsx}").scan()) {
     problems.push(`${path} usa NEXT_PUBLIC_`);
   }
 }
-if (publicFiles.length === 0)
+if (buildFiles.length === 0)
   problems.push("No hay archivos que revisar: ¿falló el build?");
 
 if (problems.length > 0) {
