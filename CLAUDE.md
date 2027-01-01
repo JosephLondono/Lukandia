@@ -9,11 +9,12 @@ App web de finanzas personales: la modernización de un archivo de Excel. Uso pe
 Usar siempre Bun, nunca npm, pnpm ni yarn.
 
 - `bun run dev`: servidor de desarrollo
-- `bun run test`: tests de `src/`, no necesitan la base
+- `bun run test`: tests de `src/` y `scripts/`, no necesitan la base
 - `bun run test:db`: tests contra la base local
 - `bun run db:start` / `db:stop`: enciende o apaga Supabase local. Panel en <http://127.0.0.1:54323>
 - `bun run db:generate --name <nombre>`: crea la migración. `db:migrate` la aplica y `db:reset` recrea la base con datos inventados (conserva los correos autorizados)
 - `bun run db:allow <correo>`: autoriza un correo para entrar con Google en la base local
+- `bun run db:backup`: copia de producción en `private/copias/` (la ejecuta el usuario). `db:restore <archivo>` la carga en la base local y la comprueba
 - `bun run typecheck`: tipos
 - `bun run lint`: Biome (lint y formato)
 - `bun run format`: aplicar formato
@@ -48,7 +49,7 @@ Las carpetas se crean cuando se necesiten.
 
 - **Dev:** Supabase local con el CLI y Podman (no Docker). Solo datos inventados.
 - **Prod:** un proyecto de Supabase en la nube, con los datos reales. No hay QA.
-- Las tablas se definen en Drizzle y cambian solo con las migraciones que genera en `supabase/migrations/`, nunca a mano en el panel. Primero en dev, después en prod.
+- Las tablas se definen en Drizzle y cambian solo con las migraciones que genera en `supabase/migrations/`, nunca a mano en el panel. Primero en dev; en prod las aplica la integración de Supabase con GitHub al llegar a `main`. Una migración ya fusionada no se edita: se crea otra.
 - Claude trabaja solo contra dev. No conectar el MCP ni el CLI a prod sin que el usuario lo pida.
 - Claves de dev en `.env.local`; las de prod, solo en Vercel.
 
