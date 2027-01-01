@@ -32,9 +32,6 @@ export async function proxy(request: NextRequest) {
 
 function route(request: NextRequest, signedIn: boolean): NextResponse {
   const { pathname, search } = request.nextUrl;
-  if (signedIn && pathname === "/login") {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
   // Redirigir una acción la rompe: ella misma comprueba la sesión y redirige.
   const isAction =
     request.method === "POST" && request.headers.has("next-action");
