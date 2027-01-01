@@ -12,7 +12,7 @@ Cada parte de la app tiene su spec. Se construye una a la vez, solo después de 
 | 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Hecha |
 | 6 | [Metas](06-metas.md) | Manejar deudas, ahorros y compras | Hecha |
 | 7 | [Plan](07-plan.md) | Ver varios meses a la vez, como en el Excel | Hecha |
-| 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | Propuesta |
+| 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | En curso |
 
 Estados: Propuesta → Aprobada → En curso → Hecha. Cada spec depende de las anteriores.
 
