@@ -1,6 +1,6 @@
 // Autoriza un correo para entrar con Google. Solo en la base local.
-import postgres from "postgres";
 import { z } from "zod";
+import { allowEmail, connectLocalAdmin } from "./local-admin";
 
 const email = z.email().safeParse(process.argv[2]?.trim().toLowerCase());
 if (!email.success) {
@@ -8,17 +8,9 @@ if (!email.success) {
   process.exit(1);
 }
 
-const sql = postgres(
-  "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
-  {
-    max: 1,
-    connect_timeout: 5,
-  },
-);
+const sql = connectLocalAdmin();
 try {
-  await sql`
-    insert into app_private.allowed_emails (email) values (${email.data})
-    on conflict do nothing`;
+  await allowEmail(sql, email.data);
   console.log(`✓ ${email.data} ya puede entrar con Google`);
 } catch {
   console.error(

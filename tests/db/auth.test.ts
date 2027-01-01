@@ -1,19 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import postgres from "postgres";
 import { runAsUser } from "../../src/data/run-as-user";
-import { parseEnv } from "../../src/env-schema";
+import { connectAdmin, connectApp, env } from "./helpers";
 
-const env = parseEnv(process.env);
-const options = { max: 1, connect_timeout: 5, prepare: false };
-const app = postgres(env.DATABASE_URL, options);
-const db = drizzle(app);
-const adminUrl = Object.assign(new URL(env.DATABASE_URL), {
-  username: "supabase_admin",
-  password: "postgres",
-}).href;
-const admin = postgres(adminUrl, { ...options, onnotice: () => {} });
+const { sql: app, db } = connectApp();
+const admin = connectAdmin();
 
 afterAll(async () => {
   await Promise.all([app.end(), admin.end()]);

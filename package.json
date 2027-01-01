@@ -13,7 +13,7 @@
     "test:db": "bun --env-file=.env.local test tests/db",
     "db:start": "bun scripts/db-start.ts",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
+    "db:reset": "bun scripts/db-reset.ts",
     "db:migrate": "supabase migration up",
     "db:generate": "drizzle-kit generate",
     "db:allow": "bun scripts/db-allow.ts"

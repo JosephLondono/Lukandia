@@ -12,7 +12,7 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 - `bun run test`: tests de `src/`, no necesitan la base
 - `bun run test:db`: tests contra la base local
 - `bun run db:start` / `db:stop`: enciende o apaga Supabase local. Panel en <http://127.0.0.1:54323>
-- `bun run db:generate --name <nombre>`: crea la migración. `db:migrate` la aplica y `db:reset` recrea la base
+- `bun run db:generate --name <nombre>`: crea la migración. `db:migrate` la aplica y `db:reset` recrea la base con datos inventados (conserva los correos autorizados)
 - `bun run db:allow <correo>`: autoriza un correo para entrar con Google en la base local
 - `bun run typecheck`: tipos
 - `bun run lint`: Biome (lint y formato)
@@ -40,7 +40,7 @@ Las carpetas se crean cuando se necesiten.
 
 - Dinero: nunca decimales flotantes. Enteros en la unidad mínima de la moneda, o `numeric` en PostgreSQL.
 - Todo cálculo de `src/domain/` lleva tests, junto al archivo (`balance.ts`, `balance.test.ts`).
-- Todo registro pertenece a un usuario, y cada tabla de Supabase lleva RLS.
+- Todo registro pertenece a un usuario, y cada tabla de Supabase lleva RLS, su regla de dueño y solo los permisos necesarios.
 - SDK de Supabase solo para login y sesión; las consultas van con Drizzle, siempre en el servidor. Drizzle se conecta directo a la base: cada consulta corre en una transacción con el rol y el usuario de la sesión, para que RLS se aplique.
 
 ## Ambientes

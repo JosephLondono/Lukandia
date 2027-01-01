@@ -1,4 +1,3 @@
-import type { Movement } from "./balance";
 import { type IsoDate, type Month, monthOf } from "./dates";
 import type { Money } from "./money";
 
@@ -23,16 +22,4 @@ export function recurringAmountForMonth(
     .toSorted((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))
     .at(-1);
   return inForce?.amount ?? null;
-}
-
-/** Actualiza el valor de los meses pendientes. Lo ya pagado no cambia. */
-export function repricePending<T extends Movement>(
-  entries: readonly T[],
-  expense: RecurringExpense,
-): T[] {
-  return entries.map((entry) => {
-    if (entry.actualAmount !== null) return entry;
-    const amount = recurringAmountForMonth(expense, entry.month);
-    return amount === null ? entry : { ...entry, plannedAmount: amount };
-  });
 }

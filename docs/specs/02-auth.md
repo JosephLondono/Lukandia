@@ -55,7 +55,7 @@ Las dos se guardan como secretas. Las lee Supabase local, no la app.
 1. Con `bun run dev`, entrar con Google **antes** de autorizar el correo: debe decir que la cuenta no tiene acceso.
 2. `bun run db:allow <correo>` y volver a entrar: debe funcionar.
 
-`bun run db:reset` borra la lista y los usuarios: después hay que autorizar el correo otra vez.
+`bun run db:reset` borra los usuarios, pero conserva la lista. Después basta con salir y volver a entrar.
 
 ## Qué se ve de todas formas
 
