@@ -3,6 +3,7 @@ import type { IsoDate, Month } from "@/domain/dates";
 import type { Money } from "@/domain/money";
 import type { Entry } from "@/domain/month-view";
 import { recurringAmountForMonth } from "@/domain/recurring";
+import { Rejected } from "@/domain/rejected";
 import { listRecurring, setRecurringAmount } from "./recurring";
 import type { Transaction } from "./run-as-user";
 import { entries } from "./schema";
@@ -56,6 +57,19 @@ export async function payEntry(
     .where(and(eq(entries.id, id), ne(entries.status, "paid")))
     .returning({ id: entries.id });
   return updated.length > 0;
+}
+
+/** Paga varios gastos a la vez, todo o nada. */
+export async function payEntries(
+  tx: Transaction,
+  payments: readonly { entry: Entry; amount: Money }[],
+  on: IsoDate,
+): Promise<void> {
+  for (const { entry, amount } of payments) {
+    if (!(await payEntry(tx, entry, { amount, on }))) {
+      throw new Rejected(`${entry.name} ya estaba pagado. Recarga la página.`);
+    }
+  }
 }
 
 /** Omite un gasto fijo solo en su mes. No toca uno ya pagado. */

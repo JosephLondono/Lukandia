@@ -10,11 +10,11 @@ App web de finanzas personales: cuánto sobra cada mes, qué falta por pagar y s
 
 ![Pantalla Plan en el PC: seis meses lado a lado](docs/images/plan.png)
 
-Los datos de las imágenes son inventados.
+Los datos de las imágenes son inventados. La app publicada es de uso personal: solo entran cuentas autorizadas, pero puedes [probarla en tu equipo](#usarla-en-tu-equipo) con datos de ejemplo.
 
 ## Qué hace
 
-- **Mes:** sobrante previsto y disponible hoy. Pagar toma dos toques y se puede deshacer.
+- **Mes:** sobrante previsto y disponible hoy. Pagar toma dos toques, también un grupo completo, y se puede deshacer.
 - **Metas:** deudas, ahorros y compras con abonos por mes. Pagar más o menos reacomoda el plan sin perder la cuenta.
 - **Plan:** varios meses a la vez, editable con el teclado, y una simulación para probar una meta antes de crearla.
 - **Ajustes:** salario y gastos fijos que cambian desde una fecha, sin alterar lo ya pagado.
@@ -55,3 +55,11 @@ En <http://localhost:3000> puedes entrar con el usuario de prueba, sin configura
 | `bun run build` | Versión de producción |
 
 `bun run db:start` usa Podman. Con Docker, ejecuta `bun x supabase start`.
+
+## Seguridad
+
+Para reportar un fallo en privado, mira [SECURITY.md](.github/SECURITY.md).
+
+## Licencia
+
+[MIT](LICENSE)

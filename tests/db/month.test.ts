@@ -3,6 +3,7 @@ import {
   correctPayment,
   correctPending,
   createEntry,
+  payEntries,
   payEntry,
   setAmountFrom,
   setMonthAmount,
@@ -216,4 +217,33 @@ test("cambiar el salario solo un mes, o desde ese mes", async () => {
   expect(await incomeIn("2030-02-01")).toBe(1_000);
   expect(await incomeIn(MONTH)).toBe(1_200);
   expect(await incomeIn("2030-04-01")).toBe(1_200);
+});
+
+test("pagar varios a la vez es todo o nada", async () => {
+  await run((tx) =>
+    createRecurring(tx, {
+      name: "Internet",
+      groupName: null,
+      startsOn: "2030-01-01",
+      endsOn: null,
+      amount: 50,
+    }),
+  );
+  const before = await load();
+  const payAll = () =>
+    run((tx) =>
+      payEntries(
+        tx,
+        before.entries.map((entry) => ({ entry, amount: entry.plannedAmount })),
+        "2030-03-10",
+      ),
+    );
+  // Uno del grupo se paga antes, desde otro sitio: no se paga ninguno más.
+  await withEntry("Internet", (tx, entry) => payEntry(tx, entry, payment(45)));
+  await expect(payAll()).rejects.toThrow("Internet ya estaba pagado");
+  expect((await load()).available).toBe(-45);
+
+  await withEntry("Internet", undoEntry);
+  await payAll();
+  expect((await load()).available).toBe(-130);
 });
