@@ -107,6 +107,25 @@ export function payInstallment(
   );
 }
 
+/**
+ * Cambia el valor de un abono que sigue pendiente. La diferencia se reacomoda
+ * igual que al pagar más o menos.
+ */
+export function changeInstallment(
+  installments: readonly Installment[],
+  id: string,
+  amount: Money,
+  strategy: ShortfallStrategy = "new-month",
+  notBefore: Month = "",
+): Installment[] {
+  return payInstallment(installments, id, amount, strategy, notBefore).map(
+    (item) =>
+      item.id === id
+        ? { ...item, actualAmount: null, plannedAmount: amount }
+        : item,
+  );
+}
+
 /** Mueve un abono completo al mes siguiente al último del plan. */
 export function postponeInstallment(
   installments: readonly Installment[],

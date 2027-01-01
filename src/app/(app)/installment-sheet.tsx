@@ -136,16 +136,6 @@ function PayForm({
   onDone: () => void;
 }) {
   const [text, setText] = useState(groupThousands(String(entry.plannedAmount)));
-  const [chosen, setChosen] = useState<ShortfallStrategy>("new-month");
-  const amount = parseMoney(text);
-  const isShort = amount !== null && amount > 0 && amount < entry.plannedAmount;
-  const canChoose =
-    isShort &&
-    goal.installments.some(
-      (item) => item.status === "pending" && item.month > entry.month,
-    );
-  const strategy = canChoose ? chosen : "new-month";
-
   return (
     <ActionForm
       action={payInstallment}
@@ -155,13 +145,53 @@ function PayForm({
     >
       <input type="hidden" name="goalId" value={goal.id} />
       <input type="hidden" name="id" value={entry.id ?? ""} />
-      <input type="hidden" name="strategy" value={strategy} />
       <MoneyField
         label="Cuánto pagaste"
         name="amount"
         value={text}
         onChange={setText}
       />
+      <RearrangeFields
+        entry={entry}
+        goal={goal}
+        today={today}
+        amount={parseMoney(text)}
+        rearrange={planPayment}
+      />
+      <DateField label="Cuándo" defaultValue={today} />
+    </ActionForm>
+  );
+}
+
+/**
+ * Si el monto no es el planeado, pregunta a dónde va la diferencia y muestra
+ * cómo quedan los demás abonos antes de confirmar.
+ */
+export function RearrangeFields({
+  entry,
+  goal,
+  today,
+  amount,
+  rearrange,
+}: {
+  entry: Entry;
+  goal: Goal;
+  today: IsoDate;
+  amount: Money | null;
+  rearrange: typeof planPayment;
+}) {
+  const [chosen, setChosen] = useState<ShortfallStrategy>("new-month");
+  const isShort = amount !== null && amount > 0 && amount < entry.plannedAmount;
+  const canChoose =
+    isShort &&
+    goal.installments.some(
+      (item) => item.status === "pending" && item.month > entry.month,
+    );
+  const strategy = canChoose ? chosen : "new-month";
+
+  return (
+    <>
+      <input type="hidden" name="strategy" value={strategy} />
       {canChoose && (
         <fieldset>
           <legend className="mb-1 text-sm font-medium">
@@ -187,41 +217,22 @@ function PayForm({
       )}
       {amount !== null && amount !== entry.plannedAmount && (
         <Preview
-          goal={goal}
-          entryId={entry.id ?? ""}
-          amount={amount}
-          strategy={strategy}
-          today={today}
+          result={attempt(() =>
+            rearrange(
+              goal.installments,
+              entry.id ?? "",
+              amount,
+              strategy,
+              addMonths(monthOf(today), 1),
+            ),
+          )}
         />
       )}
-      <DateField label="Cuándo" defaultValue={today} />
-    </ActionForm>
+    </>
   );
 }
 
-/** Cómo quedan los demás abonos, antes de confirmar. */
-function Preview({
-  goal,
-  entryId,
-  amount,
-  strategy,
-  today,
-}: {
-  goal: Goal;
-  entryId: string;
-  amount: Money;
-  strategy: ShortfallStrategy;
-  today: IsoDate;
-}) {
-  const result = attempt(() =>
-    planPayment(
-      goal.installments,
-      entryId,
-      amount,
-      strategy,
-      addMonths(monthOf(today), 1),
-    ),
-  );
+function Preview({ result }: { result: Installment[] | string }) {
   if (typeof result === "string") {
     return <p className="text-sm text-danger">{result}</p>;
   }

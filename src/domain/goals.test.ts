@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  changeInstallment,
   goalProgress,
   type Installment,
   payInstallment,
@@ -174,4 +175,17 @@ test("deudas y ahorros terminan al completarse; una compra espera", () => {
   expect(statusAfterPayment("saving", 100, paid)).toBe("done");
   expect(statusAfterPayment("purchase", 100, paid)).toBe("active");
   expect(statusAfterPayment("debt", 100, plan(100, 1))).toBe("active");
+});
+
+test("cambiar un abono pendiente conserva el total", () => {
+  const changed = changeInstallment(plan(750_000, 3), "1", 100_000, "next");
+  expect(summary(changed).map(([, amount]) => amount)).toEqual([
+    100_000, 400_000, 250_000,
+  ]);
+  expect(goalProgress(750_000, changed)).toMatchObject({
+    paid: 0,
+    unplanned: 0,
+  });
+  const more = changeInstallment(plan(750_000, 3), "1", 600_000);
+  expect(summary(more).map(([, amount]) => amount)).toEqual([600_000, 150_000]);
 });

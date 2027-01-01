@@ -19,6 +19,11 @@ export async function loadFinances(
   };
 }
 
+/** Todo lo guardado. Son siempre las mismas consultas, sin importar los meses. */
+export function loadAllFinances(tx: Transaction): Promise<Finances> {
+  return loadFinances(tx, "2000-01-01", "2099-12-01");
+}
+
 export async function loadMonth(
   tx: Transaction,
   month: Month,

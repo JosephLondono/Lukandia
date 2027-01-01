@@ -18,13 +18,13 @@ import {
   entryKey,
   type Income,
   incomeKey,
+  type MonthView,
   type Recurring,
 } from "@/domain/month-view";
+import type { PlanItem } from "@/domain/plan-table";
 import { formatMonth, formatShortDate } from "@/lib/dates-es";
 import { AddSheet } from "./add-sheet";
-import { EntrySheet } from "./entry-sheet";
-import { IncomeSheet } from "./income-sheet";
-import { InstallmentSheet } from "./installment-sheet";
+import { ItemSheet } from "./item-sheet";
 import { monthHref } from "./month-url";
 import { type Undoable, UndoToast } from "./undo-toast";
 
@@ -85,14 +85,7 @@ export function MonthScreen({
       />
     ));
 
-  const openEntry =
-    open?.type === "entry" &&
-    view.entries.find((entry) => entryKey(entry) === open.key);
-  const openGoal =
-    openEntry && goals.find((goal) => goal.id === openEntry.goalId);
-  const openIncome =
-    open?.type === "income" &&
-    view.incomes.find((income) => incomeKey(income) === open.key);
+  const opened = open && findItem(view, open);
 
   return (
     <>
@@ -160,27 +153,10 @@ export function MonthScreen({
           onDone={finish}
         />
       )}
-      {openEntry && openGoal && (
-        <InstallmentSheet
-          entry={openEntry}
-          goal={openGoal}
-          today={today}
-          linkToGoal
-          onClose={close}
-          onDone={finish}
-        />
-      )}
-      {openEntry && !openGoal && (
-        <EntrySheet
-          entry={openEntry}
-          today={today}
-          onClose={close}
-          onDone={finish}
-        />
-      )}
-      {openIncome && (
-        <IncomeSheet
-          income={openIncome}
+      {opened && (
+        <ItemSheet
+          item={opened}
+          goals={goals}
           today={today}
           onClose={close}
           onDone={finish}
@@ -195,6 +171,18 @@ export function MonthScreen({
       )}
     </>
   );
+}
+
+function findItem(view: MonthView, { type, key }: Open): PlanItem | null {
+  if (type === "entry") {
+    const entry = view.entries.find((item) => entryKey(item) === key);
+    return entry ? { type, entry } : null;
+  }
+  if (type === "income") {
+    const income = view.incomes.find((item) => incomeKey(item) === key);
+    return income ? { type, income } : null;
+  }
+  return null;
 }
 
 function Summary({

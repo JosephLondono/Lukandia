@@ -90,11 +90,14 @@ type ActionButtonProps = {
 export function ActionButton({
   variant = "secondary",
   confirmLabel,
+  focused,
   ...props
 }: ActionButtonProps & {
   variant?: ComponentProps<typeof Button>["variant"];
   /** Si está, pide un segundo toque con este texto. */
   confirmLabel?: string;
+  /** Recibe el foco al abrir la hoja. */
+  focused?: boolean;
 }) {
   const { error, pending, run } = useAction(props.action, props.onDone);
   const [confirming, setConfirming] = useState(false);
@@ -111,7 +114,12 @@ export function ActionButton({
   return (
     <div className="mt-3 flex flex-col gap-3">
       <ErrorMessage text={error} />
-      <Button variant={variant} disabled={pending} onClick={handleClick}>
+      <Button
+        variant={variant}
+        disabled={pending}
+        onClick={handleClick}
+        data-autofocus={focused}
+      >
         {pending ? "Un momento…" : confirming ? confirmLabel : props.label}
       </Button>
     </div>

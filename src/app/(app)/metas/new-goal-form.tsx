@@ -11,7 +11,6 @@ import {
   planInstallments,
 } from "@/domain/goals";
 import { formatMoney, parseMoney } from "@/domain/money";
-import { type Finances, monthView } from "@/domain/month-view";
 import { formatMonth } from "@/lib/dates-es";
 import { attempt } from "../installment-sheet";
 import { addGoal } from "./actions";
@@ -41,16 +40,8 @@ const modes = {
 };
 type Mode = keyof typeof modes;
 
-export function NewGoalForm({
-  finances,
-  month,
-  onDone,
-}: {
-  finances: Finances;
-  /** El mes actual. */
-  month: Month;
-  onDone: () => void;
-}) {
+/** Una meta que todavía no existe, mientras se decide. */
+export function useGoalDraft(month: Month) {
   const [kind, setKind] = useState<GoalKind>("debt");
   const [total, setTotal] = useState("");
   const [mode, setMode] = useState<Mode>("months");
@@ -61,7 +52,8 @@ export function NewGoalForm({
   const target = parseMoney(total);
   const each = parseMoney(perMonth);
   const canPlan = mode === "months" ? months !== "" : each !== null;
-  const plan =
+  /** Los abonos, el motivo por el que no se puede, o `null` si falta algo. */
+  const plan: Installment[] | string | null =
     target && canPlan
       ? attempt(() =>
           mode === "months"
@@ -70,13 +62,32 @@ export function NewGoalForm({
         )
       : null;
 
+  return {
+    month,
+    plan,
+    kind,
+    setKind,
+    total,
+    setTotal,
+    mode,
+    setMode,
+    months,
+    setMonths,
+    perMonth,
+    setPerMonth,
+    first,
+    setFirst,
+  };
+}
+
+export function GoalDraftFields({
+  draft,
+}: {
+  draft: ReturnType<typeof useGoalDraft>;
+}) {
+  const { kind, mode, plan } = draft;
   return (
-    <ActionForm
-      action={addGoal}
-      onDone={onDone}
-      submitLabel="Agregar"
-      disabled={typeof plan === "string"}
-    >
+    <>
       <Choice
         legend="Qué es"
         name="kind"
@@ -86,15 +97,15 @@ export function NewGoalForm({
           purchase: kinds.purchase.label,
         }}
         value={kind}
-        onChange={setKind}
+        onChange={draft.setKind}
       />
       <TextField label="Nombre" name="name" maxLength={60} required />
       <div>
         <MoneyField
           label={kinds[kind].total}
           name="targetAmount"
-          value={total}
-          onChange={setTotal}
+          value={draft.total}
+          onChange={draft.setTotal}
         />
         {kinds[kind].hint && (
           <p className="mt-1.5 text-sm text-muted">{kinds[kind].hint}</p>
@@ -105,16 +116,16 @@ export function NewGoalForm({
         name="mode"
         options={modes}
         value={mode}
-        onChange={setMode}
+        onChange={draft.setMode}
       />
       {mode === "months" ? (
         <TextField
           label="Meses"
           name="months"
           inputMode="numeric"
-          value={months}
+          value={draft.months}
           onChange={(event) =>
-            setMonths(event.target.value.replace(/\D/g, "").slice(0, 3))
+            draft.setMonths(event.target.value.replace(/\D/g, "").slice(0, 3))
           }
           required
         />
@@ -122,34 +133,59 @@ export function NewGoalForm({
         <MoneyField
           label="Abono por mes"
           name="perMonth"
-          value={perMonth}
-          onChange={setPerMonth}
+          value={draft.perMonth}
+          onChange={draft.setPerMonth}
         />
       )}
       <MonthField
         label="Primer abono"
         name="firstMonth"
-        value={first}
-        min={month}
-        onChange={setFirst}
+        value={draft.first}
+        min={draft.month}
+        onChange={draft.setFirst}
       />
       {typeof plan === "string" && (
         <p role="alert" className="text-sm text-danger">
           {plan}
         </p>
       )}
-      {Array.isArray(plan) && <PlanPreview plan={plan} finances={finances} />}
+    </>
+  );
+}
+
+export function NewGoalForm({
+  leftovers,
+  month,
+  onDone,
+}: {
+  /** Sobrante de cada mes, sin esta meta. */
+  leftovers: Record<Month, number>;
+  /** El mes actual. */
+  month: Month;
+  onDone: () => void;
+}) {
+  const draft = useGoalDraft(month);
+  const { plan } = draft;
+  return (
+    <ActionForm
+      action={addGoal}
+      onDone={onDone}
+      submitLabel="Agregar"
+      disabled={typeof plan === "string"}
+    >
+      <GoalDraftFields draft={draft} />
+      {Array.isArray(plan) && <PlanPreview plan={plan} leftovers={leftovers} />}
     </ActionForm>
   );
 }
 
 /** El plan y lo que sobraría cada mes, antes de guardar. */
-function PlanPreview({
+export function PlanPreview({
   plan,
-  finances,
+  leftovers,
 }: {
   plan: Installment[];
-  finances: Finances;
+  leftovers: Record<Month, number>;
 }) {
   return (
     <div className="rounded-lg bg-surface-hover px-4 py-3 text-sm">
@@ -160,7 +196,7 @@ function PlanPreview({
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: permite desplazar la lista con el teclado. */}
       <ul tabIndex={0} className="mt-2 max-h-56 overflow-y-auto">
         {plan.map(({ month, plannedAmount }) => {
-          const leftover = monthView(finances, month).leftover - plannedAmount;
+          const leftover = (leftovers[month] ?? 0) - plannedAmount;
           return (
             <li key={month} className="py-1.5">
               <span className="flex justify-between gap-4">

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Page } from "@/components/page";
 import { requireUser } from "@/data/auth";
 import { listGoals } from "@/data/goals";
 import { withUser } from "@/data/with-user";
@@ -13,7 +14,7 @@ type Props = Pick<PageProps<"/metas/[id]">, "params">;
 
 export default function GoalPage({ params }: Props) {
   return (
-    <>
+    <Page>
       <Link
         href="/metas"
         className="-ml-2 inline-flex h-12 items-center px-2 text-sm text-muted underline underline-offset-4"
@@ -23,7 +24,7 @@ export default function GoalPage({ params }: Props) {
       <Suspense fallback={<Loading />}>
         <GoalContent params={params} />
       </Suspense>
-    </>
+    </Page>
   );
 }
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Page } from "@/components/page";
 import { requireUser } from "@/data/auth";
 import { listGoals } from "@/data/goals";
 import { loadFinances } from "@/data/month";
@@ -14,9 +15,11 @@ type Props = Pick<PageProps<"/">, "searchParams">;
 
 export default function MonthPage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<Loading />}>
-      <MonthContent searchParams={searchParams} />
-    </Suspense>
+    <Page>
+      <Suspense fallback={<Loading />}>
+        <MonthContent searchParams={searchParams} />
+      </Suspense>
+    </Page>
   );
 }
 
