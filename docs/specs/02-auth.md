@@ -18,6 +18,7 @@ Fuera: contraseñas, otros proveedores, perfil editable y configuración de prod
 1. Sin sesión, cualquier página privada lleva a `/login`.
 2. El botón llama al servidor, que prepara el login y lleva a Google. Google vuelve a Supabase.
 3. Supabase comprueba que el correo esté autorizado y regresa a `/auth/callback`.
+   Al empezar un ingreso se cierra la sesión que hubiera en ese navegador: si la cuenta nueva no puede entrar, no se vuelve a la anterior.
 4. La app crea la sesión en cookies y lleva a la página que se quería abrir.
 5. Si algo falla (se cancela, correo no autorizado, enlace vencido), vuelve a `/login` con un mensaje claro.
 

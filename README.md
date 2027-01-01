@@ -10,7 +10,7 @@ App web de finanzas personales: cuánto sobra cada mes, qué falta por pagar y s
 
 ![Pantalla Plan en el PC: seis meses lado a lado](docs/images/plan.png)
 
-Los datos de las imágenes son inventados. La app publicada es de uso personal: solo entran cuentas autorizadas, pero puedes [probarla en tu equipo](#usarla-en-tu-equipo) con datos de ejemplo.
+Los datos de las imágenes son inventados. **[Prueba la demo](https://lukandia.vercel.app/demo)**, sin cuenta: es la app completa con datos de ejemplo y corre entera en tu navegador. La versión con cuenta es de uso personal.
 
 ## Qué hace
 
@@ -28,6 +28,7 @@ Algunas decisiones:
 - **La base protege los datos.** Cada tabla usa RLS y cada consulta corre con el usuario de la sesión, así que un error en la app no muestra datos de otra persona.
 - **El navegador no recibe claves.** Todo pasa por el servidor, las cookies de sesión son `httpOnly` y el build falla si una variable llega al navegador.
 - **Lo repetido se calcula.** Un gasto fijo no crea filas futuras: solo se guarda el mes que se paga, se cambia o se omite.
+- **La demo no toca el servidor.** Usa PGlite, un PostgreSQL dentro del navegador, con las mismas migraciones y consultas que la app.
 - **El dinero son enteros**, y los cálculos viven en `src/domain/`, sin depender de la interfaz ni de la base.
 
 El proyecto se construyó por partes, cada una con su [especificación](docs/specs/README.md). El modelo de datos está en [`docs/mer.drawio`](docs/mer.drawio).

@@ -8,7 +8,6 @@ import type { IsoDate } from "@/domain/dates";
 import { formatMoney, groupThousands, parseMoney, sum } from "@/domain/money";
 import type { Line } from "@/domain/month-overview";
 import { entryKey } from "@/domain/month-view";
-import { payGroup, undoGroup } from "./actions";
 import { DateField } from "./entry-sheet";
 import type { Undoable } from "./undo-toast";
 
@@ -44,7 +43,7 @@ export function GroupSheet({
   return (
     <Sheet title={`Pagar ${line.group}`} onClose={onClose}>
       <ActionForm
-        action={payGroup}
+        command="payGroup"
         onDone={() =>
           onDone({
             id: Date.now(),
@@ -52,7 +51,7 @@ export function GroupSheet({
               chosen.length === 1
                 ? `Pagaste ${chosen[0].name}`
                 : `Pagaste ${chosen.length} gastos de ${line.group}`,
-            undo: undoGroup,
+            undo: "undoGroup",
             fields: {
               month,
               keys: JSON.stringify(chosen.map((row) => row.key)),

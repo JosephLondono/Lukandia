@@ -6,13 +6,16 @@ import { MoneyField, TextField } from "@/components/fields";
 import { Sheet } from "@/components/sheet";
 import { type IsoDate, type Month, monthOf } from "@/domain/dates";
 import { formatMonth } from "@/lib/dates-es";
-import { addExpense, addIncome } from "./actions";
 import { NameField } from "./entry-sheet";
 
 const kinds = {
-  expense: { label: "Gasto", action: addExpense, done: "Ya lo pagué" },
-  income: { label: "Ingreso extra", action: addIncome, done: "Ya lo recibí" },
-};
+  expense: { label: "Gasto", command: "addExpense", done: "Ya lo pagué" },
+  income: {
+    label: "Ingreso extra",
+    command: "addIncome",
+    done: "Ya lo recibí",
+  },
+} as const;
 type Kind = keyof typeof kinds;
 
 /** Un gasto suelto o un ingreso extra. Solo piden nombre y monto. */
@@ -31,11 +34,15 @@ export function AddSheet({
   const [amount, setAmount] = useState("");
   // En un mes futuro, lo normal es que todavía no haya pasado.
   const [isDone, setIsDone] = useState(month <= monthOf(today));
-  const { action, done } = kinds[kind];
+  const { command, done } = kinds[kind];
 
   return (
     <Sheet title={`Agregar en ${formatMonth(month)}`} onClose={onClose}>
-      <ActionForm action={action} onDone={() => onDone()} submitLabel="Agregar">
+      <ActionForm
+        command={command}
+        onDone={() => onDone()}
+        submitLabel="Agregar"
+      >
         <input type="hidden" name="month" value={month} />
         <NameField />
         <MoneyField

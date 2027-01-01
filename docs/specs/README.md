@@ -13,6 +13,7 @@ Cada parte de la app tiene su spec. Se construye una a la vez, solo después de 
 | 6 | [Metas](06-metas.md) | Manejar deudas, ahorros y compras | Hecha |
 | 7 | [Plan](07-plan.md) | Ver varios meses a la vez, como en el Excel | Hecha |
 | 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | En curso |
+| 9 | [Demo sin cuenta](09-demo.md) | Mostrarla en el portafolio sin arriesgar tus datos | En curso |
 
 Estados: Propuesta → Aprobada → En curso → Hecha. Cada spec depende de las anteriores.
 

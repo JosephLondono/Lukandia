@@ -9,7 +9,6 @@ import { addMonths, type IsoDate, type Month, monthOf } from "@/domain/dates";
 import { goalProgress, type Installment, rebalance } from "@/domain/goals";
 import { formatMoney, groupThousands, parseMoney } from "@/domain/money";
 import { attempt } from "../../installment-sheet";
-import { editGoal } from "../actions";
 
 /** Un abono pendiente mientras se edita. `key` no cambia al moverlo. */
 type Row = { key: number; id: string | null; month: Month; amount: string };
@@ -68,7 +67,7 @@ export function EditGoalForm({
 
   return (
     <ActionForm
-      action={editGoal}
+      command="editGoal"
       onDone={onDone}
       submitLabel="Guardar"
       disabled={unplanned !== 0}

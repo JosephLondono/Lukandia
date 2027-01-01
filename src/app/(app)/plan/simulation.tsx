@@ -5,7 +5,6 @@ import { Button } from "@/components/button";
 import type { Month } from "@/domain/dates";
 import { shortMonths } from "@/domain/plan-table";
 import { formatMonth } from "@/lib/dates-es";
-import { addGoal } from "../metas/actions";
 import {
   GoalDraftFields,
   PlanPreview,
@@ -35,7 +34,7 @@ export function Simulation({
         quedarían. No se guarda nada hasta que confirmes.
       </p>
       <ActionForm
-        action={addGoal}
+        command="addGoal"
         onDone={onClose}
         submitLabel="Guardar como meta"
         disabled={typeof draft.plan === "string"}

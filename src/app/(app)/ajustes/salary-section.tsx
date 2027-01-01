@@ -15,7 +15,6 @@ import {
   withRate,
 } from "@/domain/salary";
 import { formatDate, formatMonth } from "@/lib/dates-es";
-import { changeSalary, fixSalary, removeSalary } from "./actions";
 
 type Rate = SalaryRate & { id: string };
 type Props = {
@@ -118,7 +117,7 @@ function ChangeForm({
   const monthlyAmount = parseMoney(amount);
 
   return (
-    <ActionForm action={changeSalary} onDone={onDone} submitLabel="Guardar">
+    <ActionForm command="changeSalary" onDone={onDone} submitLabel="Guardar">
       <MoneyField
         label="Salario al mes"
         name="monthlyAmount"
@@ -200,7 +199,7 @@ function FixForm({ rate, onDone }: { rate: Rate; onDone: () => void }) {
   );
   return (
     <>
-      <ActionForm action={fixSalary} onDone={onDone} submitLabel="Corregir">
+      <ActionForm command="fixSalary" onDone={onDone} submitLabel="Corregir">
         <p className="text-sm text-muted">
           Úsalo si lo escribiste mal. Cambia los meses que aún no has recibido;
           los recibidos quedan igual.
@@ -223,7 +222,7 @@ function FixForm({ rate, onDone }: { rate: Rate; onDone: () => void }) {
         />
       </ActionForm>
       <DeleteButton
-        action={removeSalary}
+        command="removeSalary"
         fields={{ id: rate.id }}
         onDone={onDone}
         label="Borrar este salario"

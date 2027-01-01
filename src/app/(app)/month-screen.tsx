@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { type ReactNode, useState } from "react";
+import { Link } from "@/components/app-context";
 import { Button } from "@/components/button";
 import type { Goal } from "@/data/goals";
 import { amountOf } from "@/domain/balance";

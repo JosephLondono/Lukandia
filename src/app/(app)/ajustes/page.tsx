@@ -2,21 +2,26 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Page } from "@/components/page";
 import { requireUser } from "@/data/auth";
-import { listSalaryRates, listSavedSalaryMonths } from "@/data/incomes";
-import { listRecurring } from "@/data/recurring";
+import { loadSettingsPage } from "@/data/pages";
 import { withUser } from "@/data/with-user";
 import { today } from "@/lib/dates-es";
-import { ExpensesSection } from "./expenses-section";
-import { SalarySection } from "./salary-section";
+import { LoadingBlocks } from "../loading-blocks";
+import { SettingsHeader, SettingsScreen } from "./settings-screen";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
 export default function SettingsPage() {
   return (
     <Page>
-      <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
-      <p className="mt-1 text-muted">Lo que se repite cada mes.</p>
-      <Suspense fallback={<Loading />}>
+      <SettingsHeader />
+      <Suspense
+        fallback={
+          <LoadingBlocks
+            label="Cargando tus ajustes…"
+            heights={["h-32", "h-64"]}
+          />
+        }
+      >
         <Settings />
       </Suspense>
     </Page>
@@ -25,17 +30,10 @@ export default function SettingsPage() {
 
 async function Settings() {
   const user = await requireUser();
-  const { rates, savedMonths, recurring } = await withUser(async (tx) => ({
-    rates: await listSalaryRates(tx),
-    savedMonths: await listSavedSalaryMonths(tx),
-    recurring: await listRecurring(tx),
-  }));
   const now = today();
-
+  const data = await withUser((tx) => loadSettingsPage(tx, now));
   return (
-    <div className="mt-8 flex flex-col gap-12">
-      <SalarySection rates={rates} savedMonths={savedMonths} today={now} />
-      <ExpensesSection recurring={recurring} today={now} />
+    <SettingsScreen {...data}>
       <section aria-labelledby="account">
         <h2 id="account" className="text-lg font-semibold">
           Cuenta
@@ -50,16 +48,6 @@ async function Settings() {
           </button>
         </form>
       </section>
-    </div>
-  );
-}
-
-function Loading() {
-  return (
-    <div aria-busy="true" className="mt-8 flex flex-col gap-4">
-      <p className="sr-only">Cargando tus ajustes…</p>
-      <div className="h-32 animate-pulse rounded-xl bg-surface-hover motion-reduce:animate-none" />
-      <div className="h-64 animate-pulse rounded-xl bg-surface-hover motion-reduce:animate-none" />
-    </div>
+    </SettingsScreen>
   );
 }

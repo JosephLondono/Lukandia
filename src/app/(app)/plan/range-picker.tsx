@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
+import { Link, useApp, withBase } from "@/components/app-context";
 import { MonthSelect } from "@/components/fields";
 import {
   addMonths,
@@ -31,6 +31,7 @@ export function RangePicker({
   current: Month;
 }) {
   const router = useRouter();
+  const { base } = useApp();
   const [pending, startTransition] = useTransition();
   // Las listas muestran lo elegido mientras carga la tabla.
   const [shown, setShown] = useOptimistic(range);
@@ -40,7 +41,7 @@ export function RangePicker({
   function change(next: MonthRange) {
     startTransition(() => {
       setShown(next);
-      router.push(planHref(next));
+      router.push(withBase(base, planHref(next)));
     });
   }
 
