@@ -13,7 +13,6 @@ import {
 import { formatMoney, parseMoney } from "@/domain/money";
 import { formatMonth } from "@/lib/dates-es";
 import { attempt } from "../installment-sheet";
-import { addGoal } from "./actions";
 
 const kinds: Record<GoalKind, { label: string; total: string; hint: string }> =
   {
@@ -168,7 +167,7 @@ export function NewGoalForm({
   const { plan } = draft;
   return (
     <ActionForm
-      action={addGoal}
+      command="addGoal"
       onDone={onDone}
       submitLabel="Agregar"
       disabled={typeof plan === "string"}

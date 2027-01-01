@@ -1,4 +1,3 @@
-import "server-only";
 import { loadMonth } from "@/data/month";
 import type { Transaction } from "@/data/run-as-user";
 import type { Month } from "@/domain/dates";

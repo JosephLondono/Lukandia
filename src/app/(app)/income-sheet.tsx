@@ -1,25 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import type { CommandName } from "@/commands";
 import {
   ActionButton,
   ActionForm,
   DeleteButton,
 } from "@/components/action-form";
+import { Link } from "@/components/app-context";
 import { Button } from "@/components/button";
 import { MoneyField } from "@/components/fields";
 import { Sheet } from "@/components/sheet";
 import type { IsoDate } from "@/domain/dates";
 import { groupThousands } from "@/domain/money";
 import { type Income, incomeKey } from "@/domain/month-view";
-import {
-  correctIncome,
-  correctPendingIncome,
-  receive,
-  removeIncome,
-  undoReceived,
-} from "./actions";
 import { DateField, NameField } from "./entry-sheet";
 import type { Undoable } from "./undo-toast";
 
@@ -42,7 +36,7 @@ export function IncomeSheet({
   const done = () => onDone();
   const remove = isExtra && (
     <DeleteButton
-      action={removeIncome}
+      command="removeIncome"
       fields={fields}
       onDone={done}
       label="Borrar este ingreso"
@@ -54,14 +48,14 @@ export function IncomeSheet({
       <Sheet title={income.name} onClose={onClose}>
         <IncomeForm
           income={income}
-          action={correctIncome}
+          command="correctIncome"
           withName={isExtra}
           date={income.receivedOn}
           submitLabel={() => "Guardar cambios"}
           onDone={done}
         />
         <ActionButton
-          action={undoReceived}
+          command="undoReceived"
           fields={fields}
           onDone={done}
           label="Deshacer: aún no lo recibo"
@@ -75,7 +69,7 @@ export function IncomeSheet({
       <Sheet title={income.name} onClose={onClose}>
         <IncomeForm
           income={income}
-          action={correctPendingIncome}
+          command="correctPendingIncome"
           withName
           date={null}
           submitLabel={() => "Guardar"}
@@ -96,7 +90,7 @@ export function IncomeSheet({
     <Sheet title={income.name} onClose={onClose}>
       <IncomeForm
         income={income}
-        action={receive}
+        command="receive"
         withName={false}
         date={today}
         submitLabel={(amount) => `Recibir $ ${amount || "0"}`}
@@ -104,7 +98,7 @@ export function IncomeSheet({
           onDone({
             id: Date.now(),
             text: `Recibiste ${income.name}`,
-            undo: undoReceived,
+            undo: "undoReceived",
             fields,
           })
         }
@@ -135,14 +129,14 @@ export function IncomeSheet({
 
 function IncomeForm({
   income,
-  action,
+  command,
   withName,
   date,
   submitLabel,
   onDone,
 }: {
   income: Income;
-  action: (data: FormData) => Promise<string | null>;
+  command: CommandName;
   withName: boolean;
   /** Cuándo se recibió, o `null` para no preguntarlo. */
   date: IsoDate | null;
@@ -154,7 +148,7 @@ function IncomeForm({
   );
   return (
     <ActionForm
-      action={action}
+      command={command}
       onDone={onDone}
       submitLabel={submitLabel(amount)}
       focusSubmit

@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createAuthClient } from "@/data/supabase";
 
-const PUBLIC_PATHS = ["/login", "/auth/"];
+const PUBLIC_PATHS = ["/login", "/auth/", "/demo"];
 
 /**
  * Renueva la sesión y lleva a /login a quien no la tiene. Es la primera

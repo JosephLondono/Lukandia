@@ -6,6 +6,7 @@ import {
   ActionForm,
   DeleteButton,
 } from "@/components/action-form";
+import { Link } from "@/components/app-context";
 import { Button } from "@/components/button";
 import { MoneyField } from "@/components/fields";
 import { Sheet } from "@/components/sheet";
@@ -19,14 +20,39 @@ import { formatDate, formatMonth } from "@/lib/dates-es";
 import { DateField } from "../../entry-sheet";
 import { InstallmentSheet } from "../../installment-sheet";
 import { type Undoable, UndoToast } from "../../undo-toast";
-import { buy, cancel, remove } from "../actions";
 import { closedText, kindLabels, ProgressBar } from "../goal-progress";
 import { EditGoalForm } from "./edit-goal-form";
 
 /** Qué hoja está abierta: editar, comprar o el id de un abono. */
 type Open = { type: "edit" | "buy" } | { type: "installment"; id: string };
 
-export function GoalScreen({ goal, today }: { goal: Goal; today: IsoDate }) {
+export function BackToGoals() {
+  return (
+    <Link
+      href="/metas"
+      className="-ml-2 inline-flex h-12 items-center px-2 text-sm text-muted underline underline-offset-4"
+    >
+      Todas las metas
+    </Link>
+  );
+}
+
+export function GoalScreen({
+  goal,
+  today,
+}: {
+  goal: Goal | null;
+  today: IsoDate;
+}) {
+  if (goal) return <ExistingGoal goal={goal} today={today} />;
+  return (
+    <h1 className="mt-4 text-2xl font-semibold tracking-tight">
+      Esta meta no existe
+    </h1>
+  );
+}
+
+function ExistingGoal({ goal, today }: { goal: Goal; today: IsoDate }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [undoable, setUndoable] = useState<Undoable | null>(null);
   const close = () => setOpen(null);
@@ -85,7 +111,7 @@ export function GoalScreen({ goal, today }: { goal: Goal; today: IsoDate }) {
           </p>
           <ActionButton
             variant="danger"
-            action={cancel}
+            command="cancelGoal"
             fields={fields}
             onDone={finish}
             label="Cancelar meta"
@@ -96,7 +122,7 @@ export function GoalScreen({ goal, today }: { goal: Goal; today: IsoDate }) {
       {paid.length === 0 && (
         <div className="mt-10">
           <DeleteButton
-            action={remove}
+            command="removeGoal"
             fields={fields}
             onDone={finish}
             label="Borrar meta"
@@ -238,7 +264,7 @@ function BuyForm({
 
   return (
     <ActionForm
-      action={buy}
+      command="finishGoal"
       onDone={onDone}
       submitLabel="Cerrar la meta"
       focusSubmit

@@ -7,20 +7,21 @@ import {
   useState,
   useTransition,
 } from "react";
+import type { CommandName } from "@/commands";
+import type { ActionResult } from "@/commands/command";
+import { useApp } from "./app-context";
 import { Button } from "./button";
 
-/** `null` si se guardó, o el mensaje para la persona si no. */
-export type ActionResult = string | null;
-type Action = (data: FormData) => Promise<ActionResult>;
-
-export function useAction(action: Action, onDone: () => void) {
+/** Guarda un cambio y dice si está en curso o si hubo un problema. */
+export function useAction(onDone: () => void) {
+  const app = useApp();
   const [error, setError] = useState<ActionResult>(null);
   const [pending, startTransition] = useTransition();
 
-  function run(data: FormData) {
+  function run(command: CommandName, data: FormData) {
     setError(null);
     startTransition(async () => {
-      const problem = await attempt(action, data);
+      const problem = await attempt(() => app.run(command, data));
       if (problem) setError(problem);
       // Se cierra junto con la lista ya actualizada, no un instante antes.
       else startTransition(onDone);
@@ -29,9 +30,11 @@ export function useAction(action: Action, onDone: () => void) {
   return { error, pending, run };
 }
 
-async function attempt(action: Action, data: FormData): Promise<ActionResult> {
+async function attempt(
+  save: () => Promise<ActionResult>,
+): Promise<ActionResult> {
   try {
-    return await action(data);
+    return await save();
   } catch (error) {
     // Las redirecciones de Next.js también llegan como error.
     unstable_rethrow(error);
@@ -41,14 +44,14 @@ async function attempt(action: Action, data: FormData): Promise<ActionResult> {
 
 /** Formulario que conserva lo escrito si falla y evita guardar dos veces. */
 export function ActionForm({
-  action,
+  command,
   onDone,
   submitLabel,
   focusSubmit,
   disabled = false,
   children,
 }: {
-  action: Action;
+  command: CommandName;
   onDone: () => void;
   submitLabel: string;
   /** Para confirmar sin abrir el teclado. */
@@ -57,12 +60,13 @@ export function ActionForm({
   disabled?: boolean;
   children: ReactNode;
 }) {
-  const { error, pending, run } = useAction(action, onDone);
+  const { error, pending, run } = useAction(onDone);
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (!pending && !disabled) run(new FormData(event.currentTarget));
+        if (!pending && !disabled)
+          run(command, new FormData(event.currentTarget));
       }}
       className="flex flex-col gap-5"
     >
@@ -80,7 +84,7 @@ export function ActionForm({
 }
 
 type ActionButtonProps = {
-  action: Action;
+  command: CommandName;
   fields: Record<string, string>;
   onDone: () => void;
   label: string;
@@ -99,7 +103,7 @@ export function ActionButton({
   /** Recibe el foco al abrir la hoja. */
   focused?: boolean;
 }) {
-  const { error, pending, run } = useAction(props.action, props.onDone);
+  const { error, pending, run } = useAction(props.onDone);
   const [confirming, setConfirming] = useState(false);
 
   function handleClick() {
@@ -108,7 +112,7 @@ export function ActionButton({
     for (const [name, value] of Object.entries(props.fields)) {
       data.set(name, value);
     }
-    run(data);
+    run(props.command, data);
   }
 
   return (

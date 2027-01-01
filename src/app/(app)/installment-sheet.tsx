@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ActionButton, ActionForm } from "@/components/action-form";
+import { Link } from "@/components/app-context";
 import { MoneyField } from "@/components/fields";
 import { Sheet } from "@/components/sheet";
 import type { Goal } from "@/data/goals";
@@ -22,11 +22,6 @@ import type { Entry } from "@/domain/month-view";
 import { Rejected } from "@/domain/rejected";
 import { formatMonth, formatShortDate } from "@/lib/dates-es";
 import { DateField } from "./entry-sheet";
-import {
-  payInstallment,
-  postponeInstallment,
-  undoInstallment,
-} from "./metas/actions";
 import type { Undoable } from "./undo-toast";
 
 const strategies: { value: ShortfallStrategy; label: string }[] = [
@@ -82,13 +77,13 @@ export function InstallmentSheet({
               onDone({
                 id: Date.now(),
                 text: `Abonaste a ${goal.name}`,
-                undo: undoInstallment,
+                undo: "undoInstallment",
                 fields: { ...fields, plan: pendingAsJson(goal) },
               })
             }
           />
           <ActionButton
-            action={postponeInstallment}
+            command="postponeInstallment"
             fields={fields}
             onDone={() => onDone()}
             label="Este mes no pago: pasarlo al final"
@@ -107,7 +102,7 @@ export function InstallmentSheet({
           ) : (
             <>
               <ActionButton
-                action={undoInstallment}
+                command="undoInstallment"
                 fields={fields}
                 onDone={() => onDone()}
                 label="Deshacer el pago"
@@ -138,7 +133,7 @@ function PayForm({
   const [text, setText] = useState(groupThousands(String(entry.plannedAmount)));
   return (
     <ActionForm
-      action={payInstallment}
+      command="payInstallment"
       onDone={onDone}
       submitLabel={`Pagar $ ${text || "0"}`}
       focusSubmit
