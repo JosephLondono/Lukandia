@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { IsoDate, Month } from "@/domain/dates";
-import type { Money } from "@/domain/money";
+import type { SalaryRate } from "@/domain/salary";
 import type { Transaction } from "./run-as-user";
 import { incomes, salaryRates } from "./schema";
 
@@ -8,24 +8,52 @@ import { incomes, salaryRates } from "./schema";
 // obtiene con withUser().
 
 export function listSalaryRates(tx: Transaction) {
-  return tx.select().from(salaryRates).orderBy(salaryRates.effectiveFrom);
+  return tx
+    .select({
+      id: salaryRates.id,
+      monthlyAmount: salaryRates.monthlyAmount,
+      effectiveFrom: salaryRates.effectiveFrom,
+    })
+    .from(salaryRates)
+    .orderBy(salaryRates.effectiveFrom);
 }
 
 /** Cambia el salario desde una fecha. Repetir la fecha corrige su valor. */
 export async function setSalary(
   tx: Transaction,
-  salary: { monthlyAmount: Money; effectiveFrom: IsoDate },
+  rate: SalaryRate,
 ): Promise<void> {
   await tx
     .insert(salaryRates)
-    .values(salary)
+    .values(rate)
     .onConflictDoUpdate({
       target: [salaryRates.userId, salaryRates.effectiveFrom],
-      set: { monthlyAmount: salary.monthlyAmount },
+      set: { monthlyAmount: rate.monthlyAmount },
     });
 }
 
-export function listIncomes(tx: Transaction, month: Month) {
+export async function correctSalary(
+  tx: Transaction,
+  id: string,
+  rate: SalaryRate,
+): Promise<void> {
+  await tx.update(salaryRates).set(rate).where(eq(salaryRates.id, id));
+}
+
+export async function deleteSalary(tx: Transaction, id: string): Promise<void> {
+  await tx.delete(salaryRates).where(eq(salaryRates.id, id));
+}
+
+/** Meses con el salario ya guardado: un cambio de salario no los altera. */
+export async function listSavedSalaryMonths(tx: Transaction): Promise<Month[]> {
+  const rows = await tx
+    .select({ month: incomes.month })
+    .from(incomes)
+    .where(eq(incomes.kind, "salary"));
+  return rows.map((row) => row.month);
+}
+
+export function listIncomes(tx: Transaction, month: IsoDate) {
   return tx
     .select()
     .from(incomes)

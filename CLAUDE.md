@@ -21,14 +21,14 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 
 ## Stack
 
-- En uso: Next.js (App Router), React, TypeScript estricto, Tailwind, Biome, Bun.
-- Decidido, se agrega cuando haga falta: Supabase (PostgreSQL y login con Google), Drizzle, Zod, shadcn/ui, Recharts, Vercel.
+- En uso: Next.js (App Router), React, TypeScript estricto, Tailwind, Biome, Bun, Supabase (PostgreSQL y login con Google), Drizzle, Zod.
+- Decidido, se agrega cuando haga falta: shadcn/ui, Recharts, Vercel.
 - Un solo proyecto: front y back juntos en Next.js. No separar en servicios ni monorepo.
 
 ## Estructura
 
 - `src/app/`: pantallas y rutas
-- `src/components/`: interfaz
+- `src/components/`: interfaz compartida. Los formularios van en `Sheet` con `ActionForm`; los montos, con `MoneyField`
 - `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
 - `src/data/`: acceso a datos (Drizzle) y sesión. Las páginas privadas usan `requireUser()` y toda consulta pasa por `withUser()`
 - `src/lib/`: utilidades sin relación con finanzas

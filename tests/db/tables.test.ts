@@ -57,6 +57,8 @@ beforeAll(async () => {
     await tx.insert(incomes).values(income);
     gymId = await createRecurring(tx, {
       name: "Gimnasio",
+      groupName: null,
+      endsOn: null,
       startsOn: "2030-01-01",
       amount: 80,
     });
@@ -281,6 +283,8 @@ describe("consultas", () => {
     await as(luis, async (tx) => {
       before.recurringExpenseId = await createRecurring(tx, {
         name: "Plan",
+        groupName: null,
+        endsOn: null,
         startsOn: "2030-01-01",
         amount: 2_000,
       });
@@ -345,6 +349,8 @@ describe("consultas", () => {
       await tx.insert(incomes).values(income);
       const id = await createRecurring(tx, {
         name: "x",
+        groupName: null,
+        endsOn: null,
         startsOn: MONTH,
         amount: 1,
       });

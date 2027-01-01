@@ -35,7 +35,11 @@ function route(request: NextRequest, signedIn: boolean): NextResponse {
   if (signedIn && pathname === "/login") {
     return NextResponse.redirect(new URL("/", request.url));
   }
-  if (!signedIn && !PUBLIC_PATHS.some((path) => pathname.startsWith(path))) {
+  // Redirigir una acción la rompe: ella misma comprueba la sesión y redirige.
+  const isAction =
+    request.method === "POST" && request.headers.has("next-action");
+  const isPublic = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
+  if (!signedIn && !isPublic && !isAction) {
     const login = new URL("/login", request.url);
     if (pathname !== "/") login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login);
