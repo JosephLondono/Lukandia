@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { Suspense } from "react";
+import { Link } from "./app-context";
 
 const items = [
   { href: "/", label: "Mes", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },

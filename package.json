@@ -4,8 +4,8 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && bun scripts/check-bundle.ts",
+    "dev": "bun scripts/demo-assets.ts && next dev",
+    "build": "bun scripts/demo-assets.ts && next build && bun scripts/check-bundle.ts",
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
@@ -22,6 +22,7 @@
     "db:restore": "bun scripts/db-restore.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "0.45.4",

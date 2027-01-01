@@ -29,8 +29,10 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 ## Estructura
 
 - `src/app/`: pantallas y rutas
-- `src/app/(app)/`: páginas privadas. Cada acción valida con `inputs.ts` y guarda con `createSave()`
-- `src/components/`: interfaz compartida. Cada página usa `Page`. Los formularios van en `Sheet` con `ActionForm`; los montos, con `MoneyField`
+- `src/app/(app)/`: páginas privadas
+- `src/app/demo/`: las mismas pantallas con datos inventados, en el navegador (PGlite). No toca la base ni la sesión
+- `src/commands/`: todo lo que se guarda. Cada comando valida con `inputs.ts` y no sabe si corre en el servidor (`runCommand`) o en la demo. No importar ahí nada `server-only`
+- `src/components/`: interfaz compartida. Cada página usa `Page`, y los enlaces internos, `Link` de `app-context.tsx`. Los formularios van en `Sheet` con `ActionForm`; los montos, con `MoneyField`
 - `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
 - `src/data/`: acceso a datos (Drizzle) y sesión. Las páginas privadas usan `requireUser()` y toda consulta pasa por `withUser()`
 - `src/lib/`: utilidades sin relación con finanzas

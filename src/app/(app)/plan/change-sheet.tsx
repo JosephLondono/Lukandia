@@ -10,14 +10,7 @@ import { entryKey, incomeKey, type Recurring } from "@/domain/month-view";
 import type { PlanItem } from "@/domain/plan-table";
 import type { SalaryRate } from "@/domain/salary";
 import { formatDate, formatMonth } from "@/lib/dates-es";
-import { correctPendingExpense } from "../actions";
 import { RearrangeFields } from "../installment-sheet";
-import {
-  changeExpenseFrom,
-  changeInstallment,
-  changeSalaryFrom,
-  changeSalaryOnce,
-} from "./actions";
 
 /** Lo que hay que decidir antes de guardar un valor cambiado en la tabla. */
 export function ChangeSheet({
@@ -54,7 +47,7 @@ export function ChangeSheet({
       <Sheet title={title} onClose={onClose}>
         {summary}
         <ActionForm
-          action={changeInstallment}
+          command="changeInstallment"
           onDone={onClose}
           submitLabel="Guardar"
           focusSubmit
@@ -90,14 +83,14 @@ export function ChangeSheet({
       {summary}
       <ActionButton
         variant="primary"
-        action={isSalary ? changeSalaryOnce : correctPendingExpense}
+        command={isSalary ? "changeSalaryOnce" : "correctPendingExpense"}
         fields={fields}
         onDone={onClose}
         label={`Solo en ${formatMonth(record.month)}`}
         focused
       />
       <ActionButton
-        action={isSalary ? changeSalaryFrom : changeExpenseFrom}
+        command={isSalary ? "changeSalaryFrom" : "changeExpenseFrom"}
         fields={fields}
         onDone={onClose}
         label={`Desde ${formatMonth(record.month)} en adelante`}

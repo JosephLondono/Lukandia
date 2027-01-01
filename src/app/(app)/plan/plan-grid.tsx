@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { type KeyboardEvent, useRef, useState } from "react";
+import { Link } from "@/components/app-context";
 import { formatMoneyInput } from "@/components/fields";
 import type { Month } from "@/domain/dates";
 import {

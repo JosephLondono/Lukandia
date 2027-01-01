@@ -12,14 +12,6 @@ import { Sheet } from "@/components/sheet";
 import type { IsoDate } from "@/domain/dates";
 import { formatMoney, groupThousands } from "@/domain/money";
 import { type Entry, entryKey } from "@/domain/month-view";
-import {
-  correctPaid,
-  correctPendingExpense,
-  pay,
-  removeExpense,
-  skip,
-  undoExpense,
-} from "./actions";
 import type { Undoable } from "./undo-toast";
 
 type Props = {
@@ -38,12 +30,12 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
   const undoable = (text: string): Undoable => ({
     id: Date.now(),
     text,
-    undo: undoExpense,
+    undo: "undoExpense",
     fields,
   });
   const remove = isLoose && (
     <DeleteButton
-      action={removeExpense}
+      command="removeExpense"
       fields={fields}
       onDone={done}
       label="Borrar este gasto"
@@ -61,7 +53,7 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
           />
           {entry.recurringExpenseId && (
             <ActionButton
-              action={skip}
+              command="skip"
               fields={fields}
               onDone={() => onDone(undoable(`Omitiste ${entry.name}`))}
               label="Omitir este mes"
@@ -95,7 +87,7 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
         <>
           <PaidForm entry={entry} isLoose={isLoose} onDone={done} />
           <ActionButton
-            action={undoExpense}
+            command="undoExpense"
             fields={fields}
             onDone={done}
             label="Deshacer el pago"
@@ -111,7 +103,7 @@ export function EntrySheet({ entry, today, onClose, onDone }: Props) {
           </p>
           <ActionButton
             variant="primary"
-            action={undoExpense}
+            command="undoExpense"
             fields={fields}
             onDone={done}
             label="Volver a incluirlo"
@@ -135,7 +127,7 @@ function PayForm({
   const [amount, setAmount] = useState(planned);
   return (
     <ActionForm
-      action={pay}
+      command="pay"
       onDone={onDone}
       submitLabel={`Pagar $ ${amount || "0"}`}
       focusSubmit
@@ -166,7 +158,7 @@ function PendingForm({
   );
   return (
     <ActionForm
-      action={correctPendingExpense}
+      command="correctPendingExpense"
       onDone={onDone}
       submitLabel="Guardar"
     >
@@ -209,7 +201,7 @@ function PaidForm({
   );
   return (
     <ActionForm
-      action={correctPaid}
+      command="correctPaid"
       onDone={onDone}
       submitLabel="Guardar cambios"
       focusSubmit

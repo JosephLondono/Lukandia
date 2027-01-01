@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { Link } from "@/components/app-context";
 import { Button } from "@/components/button";
 import { Sheet } from "@/components/sheet";
 import type { Goal } from "@/data/goals";
@@ -12,6 +12,15 @@ import { isLate } from "@/domain/month-overview";
 import { formatMonth } from "@/lib/dates-es";
 import { closedText, kindLabels, ProgressBar } from "./goal-progress";
 import { NewGoalForm } from "./new-goal-form";
+
+export function GoalsHeader() {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold tracking-tight">Metas</h1>
+      <p className="mt-1 text-muted">Deudas, ahorros y compras.</p>
+    </>
+  );
+}
 
 export function GoalsScreen({
   goals,

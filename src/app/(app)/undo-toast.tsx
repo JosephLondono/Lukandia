@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
-import { type ActionResult, useAction } from "@/components/action-form";
+import type { CommandName } from "@/commands";
+import { useAction } from "@/components/action-form";
 
 /** Algo que se acaba de hacer y se puede revertir. */
 export type Undoable = {
   id: number;
   text: string;
-  undo: (data: FormData) => Promise<ActionResult>;
+  undo: CommandName;
   fields: Record<string, string>;
 };
 
@@ -20,7 +21,7 @@ export function UndoToast({
   undoable: Undoable;
   onClose: () => void;
 }) {
-  const { error, pending, run } = useAction(undoable.undo, onClose);
+  const { error, pending, run } = useAction(onClose);
   const close = useEffectEvent(onClose);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function UndoToast({
     for (const [name, value] of Object.entries(undoable.fields)) {
       data.set(name, value);
     }
-    run(data);
+    run(undoable.undo, data);
   }
 
   return (

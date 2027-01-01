@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { safePath } from "@/lib/safe-path";
 import type { LoginError } from "../auth/respond";
@@ -21,6 +22,16 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <Suspense fallback={<div className="mt-10 h-12" />}>
           <LoginForm searchParams={searchParams} />
         </Suspense>
+        <p className="mt-10 border-t border-border pt-6 text-sm text-muted">
+          ¿Quieres ver cómo funciona?{" "}
+          <Link
+            href="/demo"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
+          >
+            Prueba la demo, sin cuenta
+          </Link>
+        </p>
       </div>
     </main>
   );

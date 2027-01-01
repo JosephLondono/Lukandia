@@ -10,14 +10,6 @@ import { formatMoney, groupThousands, parseMoney } from "@/domain/money";
 import type { Recurring } from "@/domain/month-view";
 import { recurringAmountForMonth } from "@/domain/recurring";
 import { formatMonth } from "@/lib/dates-es";
-import {
-  addExpense,
-  endExpense,
-  fixExpense,
-  removeExpense,
-  removeExpenseAmount,
-  setExpenseAmount,
-} from "./actions";
 
 type Amount = { id: string; amount: number; effectiveFrom: string };
 export type Expense = Omit<Recurring, "amounts"> & { amounts: Amount[] };
@@ -117,7 +109,11 @@ function ChangeForm({ expense, month, onDone }: FormProps) {
   const after = parseMoney(amount);
 
   return (
-    <ActionForm action={setExpenseAmount} onDone={onDone} submitLabel="Guardar">
+    <ActionForm
+      command="setRecurringValue"
+      onDone={onDone}
+      submitLabel="Guardar"
+    >
       <input type="hidden" name="id" value={expense.id} />
       <MoneyField
         label="Valor nuevo"
@@ -148,7 +144,11 @@ function EndForm({ expense, month, onDone }: FormProps) {
   const start = monthOf(expense.startsOn);
   const [last, setLast] = useState(month < start ? start : month);
   return (
-    <ActionForm action={endExpense} onDone={onDone} submitLabel="Terminar">
+    <ActionForm
+      command="endRecurringExpense"
+      onDone={onDone}
+      submitLabel="Terminar"
+    >
       <input type="hidden" name="id" value={expense.id} />
       <MonthField
         label="Último mes que lo pagas"
@@ -168,12 +168,12 @@ function EndForm({ expense, month, onDone }: FormProps) {
 function FixForm({ expense, month, onDone }: FormProps) {
   return (
     <>
-      <ActionForm action={fixExpense} onDone={onDone} submitLabel="Corregir">
+      <ActionForm command="fixRecurring" onDone={onDone} submitLabel="Corregir">
         <input type="hidden" name="id" value={expense.id} />
         <DetailsFields expense={expense} month={month} />
       </ActionForm>
       <DeleteButton
-        action={removeExpense}
+        command="removeRecurring"
         fields={{ id: expense.id }}
         onDone={onDone}
         label="Borrar este gasto"
@@ -192,7 +192,7 @@ function FixAmountForm({
   return (
     <>
       <ActionForm
-        action={setExpenseAmount}
+        command="setRecurringValue"
         onDone={onDone}
         submitLabel="Corregir"
       >
@@ -211,7 +211,7 @@ function FixAmountForm({
       </ActionForm>
       {!isFirst && (
         <DeleteButton
-          action={removeExpenseAmount}
+          command="removeRecurringValue"
           fields={{ id: expense.id, effectiveFrom: value.effectiveFrom }}
           onDone={onDone}
           label="Quitar este cambio de valor"
@@ -230,7 +230,7 @@ export function NewExpenseForm({
 }) {
   const [amount, setAmount] = useState("");
   return (
-    <ActionForm action={addExpense} onDone={onDone} submitLabel="Agregar">
+    <ActionForm command="addRecurring" onDone={onDone} submitLabel="Agregar">
       <DetailsFields month={month}>
         <MoneyField
           label="Valor al mes"

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { type ActionResult, useAction } from "@/components/action-form";
+import { useAction } from "@/components/action-form";
+import { Link } from "@/components/app-context";
 import { Button } from "@/components/button";
 import type { Goal } from "@/data/goals";
 import { type IsoDate, type Month, monthOf } from "@/domain/dates";
@@ -15,7 +15,6 @@ import {
 } from "@/domain/plan-table";
 import type { SalaryRate } from "@/domain/salary";
 import { formatMonth } from "@/lib/dates-es";
-import { correctPendingExpense, correctPendingIncome } from "../actions";
 import { ItemSheet } from "../item-sheet";
 import { useGoalDraft } from "../metas/new-goal-form";
 import { monthHref } from "../month-url";
@@ -48,7 +47,7 @@ export function PlanScreen({
   const [undoable, setUndoable] = useState<Undoable | null>(null);
   const [simulating, setSimulating] = useState(false);
   const draft = useGoalDraft(monthOf(today));
-  const saving = useAction(saveLoose, () => {});
+  const saving = useAction(() => {});
 
   const plan = simulating && Array.isArray(draft.plan) ? draft.plan : [];
   const shown = withSimulation(table, plan);
@@ -65,8 +64,14 @@ export function PlanScreen({
       item.type === "income"
         ? item.income.kind === "extra"
         : !item.entry.recurringExpenseId && !item.entry.goalId;
-    if (isLoose) saving.run(looseFields(item, amount));
-    else setOpen({ item, amount, cell });
+    if (isLoose) {
+      saving.run(
+        item.type === "income"
+          ? "correctPendingIncome"
+          : "correctPendingExpense",
+        looseFields(item, amount),
+      );
+    } else setOpen({ item, amount, cell });
   }
 
   return (
@@ -194,15 +199,8 @@ function MonthList({ table }: { table: PlanTable }) {
 }
 
 /** Un gasto suelto o un ingreso extra se guardan sin preguntar nada más. */
-async function saveLoose(data: FormData): Promise<ActionResult> {
-  return data.get("type") === "income"
-    ? correctPendingIncome(data)
-    : correctPendingExpense(data);
-}
-
 function looseFields(item: PlanItem, amount: Money): FormData {
   const data = new FormData();
-  data.set("type", item.type);
   data.set("amount", String(amount));
   if (item.type === "income") {
     data.set("month", item.income.month);
