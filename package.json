@@ -15,9 +15,12 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:migrate": "supabase migration up",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:allow": "bun scripts/db-allow.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "0.45.4",
     "next": "16.5.3",
     "postgres": "3.4.12",

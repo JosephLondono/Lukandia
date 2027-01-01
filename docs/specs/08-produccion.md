@@ -38,7 +38,7 @@ El plan gratuito de Supabase no las incluye.
 
 ## Pasos
 
-1. Supabase en la nube: migraciones, rol de la app, correo autorizado y Data API apagada.
+1. Supabase en la nube: migraciones, rol de la app, correo autorizado y Data API apagada. Activar la función `before_user_created` y apagar el ingreso con correo y contraseña.
 2. Vercel y login con Google.
 3. Copia de seguridad y prueba de restauración.
 4. App instalable y revisión en el celular real.

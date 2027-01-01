@@ -13,6 +13,7 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 - `bun run test:db`: tests contra la base local
 - `bun run db:start` / `db:stop`: enciende o apaga Supabase local. Panel en <http://127.0.0.1:54323>
 - `bun run db:generate --name <nombre>`: crea la migración. `db:migrate` la aplica y `db:reset` recrea la base
+- `bun run db:allow <correo>`: autoriza un correo para entrar con Google en la base local
 - `bun run typecheck`: tipos
 - `bun run lint`: Biome (lint y formato)
 - `bun run format`: aplicar formato
@@ -29,7 +30,8 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 - `src/app/`: pantallas y rutas
 - `src/components/`: interfaz
 - `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
-- `src/data/`: acceso a datos (Drizzle)
+- `src/data/`: acceso a datos (Drizzle) y sesión. Las páginas privadas usan `requireUser()` y toda consulta pasa por `withUser()`
+- `src/lib/`: utilidades sin relación con finanzas
 - `docs/mer.drawio`: modelo de datos. Actualizarlo cuando cambien las tablas
 
 Las carpetas se crean cuando se necesiten.
@@ -57,7 +59,7 @@ El repositorio es público.
 - El Excel es una fuente temporal: se pone en `private/` (ignorada por Git), se extraen de él reglas, fórmulas y estructura de tablas, y después el usuario lo borra. La app no lo lee ni depende de él.
 - Lo extraído se documenta sin valores reales: ni montos, ni nombres de cuentas, bancos o personas.
 - Cualquier otro archivo personal también va en `private/`.
-- Claves solo en `.env.local`.
+- Claves solo en `.env.local` y, las de Google para Supabase local, en `supabase/.env`.
 - Todas las variables son secretas y se leen solo en el servidor. No usar `NEXT_PUBLIC_` sin aprobación del usuario.
 
 ## Forma de trabajo
