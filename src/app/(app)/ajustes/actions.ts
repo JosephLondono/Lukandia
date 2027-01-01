@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionResult } from "@/components/action-form";
-import { getCurrentUser } from "@/data/auth";
+import { endSession, getCurrentUser } from "@/data/auth";
 import { correctSalary, deleteSalary, setSalary } from "@/data/incomes";
 import {
   createRecurring,
@@ -55,6 +55,8 @@ const details = z
 const rate = z.object({ monthlyAmount: money, effectiveFrom: date });
 const amountFrom = z.object({ id, amount: money, effectiveFrom: month });
 
+const LOGIN = "/login?next=/ajustes";
+
 // Lo que la base rechaza y la persona puede corregir.
 const rejections: Record<string, string> = {
   salary_rates_one_per_date: "Ya hay otro salario desde esa fecha.",
@@ -70,7 +72,7 @@ async function save<T>(
   form: FormData,
   work: (tx: Transaction, input: T) => Promise<unknown>,
 ): Promise<ActionResult> {
-  if (!(await getCurrentUser())) redirect("/login?next=/ajustes");
+  if (!(await getCurrentUser())) redirect(LOGIN);
   const input = schema.safeParse(Object.fromEntries(form));
   if (!input.success) return input.error.issues[0].message;
   try {
@@ -78,6 +80,11 @@ async function save<T>(
   } catch (error) {
     const { constraint_name: rule = "", code } = causeOf(error);
     if (rejections[rule]) return rejections[rule];
+    if (rule.endsWith("_user_id_users_id_fk")) {
+      // La sesión sigue firmada, pero su usuario ya no existe.
+      await endSession();
+      redirect(LOGIN);
+    }
     // Sin el error completo: trae los datos que se intentaron guardar.
     console.error("No se pudo guardar en Ajustes", { rule, code });
     return "No pudimos guardar. Inténtalo de nuevo.";

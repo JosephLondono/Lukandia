@@ -17,6 +17,12 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   return { id: data.claims.sub, email: data.claims.email ?? "" };
 });
 
+/** Cierra la sesión de este navegador. */
+export async function endSession(): Promise<void> {
+  const supabase = await getAuthClient();
+  await supabase.auth.signOut({ scope: "local" });
+}
+
 /** Para páginas privadas: sin sesión, lleva a /login. */
 export async function requireUser(): Promise<User> {
   return (await getCurrentUser()) ?? redirect("/login");

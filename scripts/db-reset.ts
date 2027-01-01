@@ -7,6 +7,7 @@ const emails = await readAllowed();
 const { exitCode } = await $`supabase db reset`.nothrow();
 // También si falló a medias: la lista ya se borró y no se puede recuperar.
 await restoreAllowed();
+console.log("Los usuarios se borraron: vuelve a entrar en la app.");
 process.exit(exitCode);
 
 async function restoreAllowed(): Promise<void> {
