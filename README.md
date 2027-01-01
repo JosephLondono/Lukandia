@@ -28,7 +28,7 @@ Algunas decisiones:
 - **La base protege los datos.** Cada tabla usa RLS y cada consulta corre con el usuario de la sesión, así que un error en la app no muestra datos de otra persona.
 - **El navegador no recibe claves.** Todo pasa por el servidor, las cookies de sesión son `httpOnly` y el build falla si una variable llega al navegador.
 - **Lo repetido se calcula.** Un gasto fijo no crea filas futuras: solo se guarda el mes que se paga, se cambia o se omite.
-- **Las visitas se cuentan sin datos.** Vercel Web Analytics recibe qué pantalla se abrió, sin parámetros ni identificadores.
+- **Las visitas se miden sin datos de la app.** Vercel recibe qué pantalla se abrió y cuánto tardó, sin parámetros ni identificadores.
 - **La demo no toca el servidor.** Usa PGlite, un PostgreSQL dentro del navegador, con las mismas migraciones y consultas que la app.
 - **El dinero son enteros**, y los cálculos viven en `src/domain/`, sin depender de la interfaz ni de la base.
 
