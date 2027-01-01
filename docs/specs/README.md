@@ -9,7 +9,7 @@ Cada parte de la app tiene su spec. Se construye una a la vez, solo después de 
 | 2 | [Login con Google](02-auth.md) | Entrar solo tú | Hecha |
 | 3 | [Tablas y seguridad](03-tablas.md) | Guardar datos sin riesgo de mezclarlos | Hecha |
 | 4 | [Ajustes: salario y gastos fijos](04-ajustes.md) | Registrar lo que se repite cada mes | Hecha |
-| 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Propuesta |
+| 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Hecha |
 | 6 | [Metas](06-metas.md) | Manejar deudas, ahorros y compras | Propuesta |
 | 7 | [Plan](07-plan.md) | Ver varios meses a la vez, como en el Excel | Propuesta |
 | 8 | [Producción](08-produccion.md) | Usarla de verdad en el celular y el PC | Propuesta |

@@ -111,3 +111,13 @@ function plannedEntry(
     paidOn: null,
   };
 }
+
+/** Identifica un ingreso dentro de su mes, esté guardado o solo calculado. */
+export function incomeKey(income: Income): string {
+  return income.kind === "salary" ? "salary" : (income.id ?? "");
+}
+
+/** Identifica un gasto dentro de su mes, esté guardado o solo calculado. */
+export function entryKey(entry: Entry): string {
+  return entry.recurringExpenseId ?? entry.id ?? "";
+}

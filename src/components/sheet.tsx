@@ -23,7 +23,10 @@ export function Sheet({
     const dialog = ref.current;
     if (!dialog || dialog.open) return;
     dialog.showModal();
-    dialog.querySelector<HTMLElement>("input:not([type=hidden])")?.focus();
+    const target =
+      dialog.querySelector<HTMLElement>("[data-autofocus]") ??
+      dialog.querySelector<HTMLElement>("input:not([type=hidden])");
+    target?.focus();
   }, []);
 
   return (

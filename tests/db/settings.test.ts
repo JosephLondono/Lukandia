@@ -6,7 +6,6 @@ import {
   expect,
   test,
 } from "bun:test";
-import { saveRecurringEntry } from "../../src/data/entries";
 import {
   correctSalary,
   listSalaryRates,
@@ -23,7 +22,12 @@ import {
   updateRecurring,
 } from "../../src/data/recurring";
 import { runAsUser, type Transaction } from "../../src/data/run-as-user";
-import { connectAdmin, connectApp, rejection } from "./helpers";
+import {
+  connectAdmin,
+  connectApp,
+  rejection,
+  saveRecurringEntry,
+} from "./helpers";
 
 const { sql: app, db } = connectApp();
 const admin = connectAdmin();

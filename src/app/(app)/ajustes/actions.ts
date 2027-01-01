@@ -1,10 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { ActionResult } from "@/components/action-form";
-import { endSession, getCurrentUser } from "@/data/auth";
 import { correctSalary, deleteSalary, setSalary } from "@/data/incomes";
 import {
   createRecurring,
@@ -14,32 +10,13 @@ import {
   setRecurringAmount,
   updateRecurring,
 } from "@/data/recurring";
-import type { Transaction } from "@/data/run-as-user";
-import { withUser } from "@/data/with-user";
-import { parseMoney } from "@/domain/money";
+import { date, money, month, name } from "../inputs";
+import { createSave } from "../save";
 
-const money = z.string().transform((text, context) => {
-  const amount = parseMoney(text);
-  if (amount !== null) return amount;
-  context.addIssue({ code: "custom", message: "Escribe un monto válido." });
-  return z.NEVER;
-});
-const date = z.iso
-  .date("Elige una fecha válida.")
-  .refine((value) => value >= "2000-01-01" && value < "2100-01-01", {
-    error: "Elige una fecha entre 2000 y 2099.",
-  });
-const month = date.refine((value) => value.endsWith("-01"), {
-  error: "Elige un mes válido.",
-});
 const id = z.uuid("Ese registro no es válido.");
 const details = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(1, "Escribe un nombre.")
-      .max(60, "El nombre es muy largo."),
+    name,
     groupName: z
       .string()
       .trim()
@@ -55,47 +32,14 @@ const details = z
 const rate = z.object({ monthlyAmount: money, effectiveFrom: date });
 const amountFrom = z.object({ id, amount: money, effectiveFrom: month });
 
-const LOGIN = "/login?next=/ajustes";
-
 // Lo que la base rechaza y la persona puede corregir.
-const rejections: Record<string, string> = {
+const save = createSave("/ajustes", {
   salary_rates_one_per_date: "Ya hay otro salario desde esa fecha.",
   recurring_expenses_dates_valid:
     "El último mes no puede ser anterior al de inicio.",
   entries_recurring_expense_fk:
     "Este gasto ya tiene pagos. En lugar de borrarlo, termínalo.",
-};
-
-/** Valida lo recibido y lo guarda con el usuario de la sesión. */
-async function save<T>(
-  schema: z.ZodType<T>,
-  form: FormData,
-  work: (tx: Transaction, input: T) => Promise<unknown>,
-): Promise<ActionResult> {
-  if (!(await getCurrentUser())) redirect(LOGIN);
-  const input = schema.safeParse(Object.fromEntries(form));
-  if (!input.success) return input.error.issues[0].message;
-  try {
-    await withUser((tx) => work(tx, input.data));
-  } catch (error) {
-    const { constraint_name: rule = "", code } = causeOf(error);
-    if (rejections[rule]) return rejections[rule];
-    if (rule.endsWith("_user_id_users_id_fk")) {
-      // La sesión sigue firmada, pero su usuario ya no existe.
-      await endSession();
-      redirect(LOGIN);
-    }
-    // Sin el error completo: trae los datos que se intentaron guardar.
-    console.error("No se pudo guardar en Ajustes", { rule, code });
-    return "No pudimos guardar. Inténtalo de nuevo.";
-  }
-  revalidatePath("/", "layout");
-  return null;
-}
-
-function causeOf(error: unknown): { constraint_name?: string; code?: string } {
-  return (error as { cause?: object } | null)?.cause ?? {};
-}
+});
 
 export async function changeSalary(form: FormData) {
   return save(rate, form, setSalary);
