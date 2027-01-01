@@ -47,6 +47,6 @@ function route(request: NextRequest, signedIn: boolean): NextResponse {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|manifest\\.webmanifest$|icon\\.svg$|icon-[a-z0-9]+\\.png$|apple-icon\\.png$|api/health$).*)",
+    "/((?!_next/static|_next/image|_vercel/|manifest\\.webmanifest$|icon\\.svg$|icon-[a-z0-9]+\\.png$|apple-icon\\.png$|api/health$).*)",
   ],
 };
