@@ -24,11 +24,13 @@ import {
 import type { PlanItem } from "@/domain/plan-table";
 import { formatMonth, formatShortDate } from "@/lib/dates-es";
 import { AddSheet } from "./add-sheet";
+import { GroupSheet } from "./group-sheet";
 import { ItemSheet } from "./item-sheet";
 import { monthHref } from "./month-url";
 import { type Undoable, UndoToast } from "./undo-toast";
 
-type Open = { type: "add" | "entry" | "income"; key: string };
+/** La hoja abierta. En un grupo, `key` es su nombre. */
+type Open = { type: "add" | "entry" | "income" | "group"; key: string };
 
 export function MonthScreen({
   overview,
@@ -64,11 +66,12 @@ export function MonthScreen({
   ];
   const isEmpty = view.incomes.length + view.entries.length === 0;
 
-  const entryList = (lines: Line[]) => (
+  const entryList = (lines: Line[], onPayGroup?: (group: string) => void) => (
     <EntryLines
       lines={lines}
       today={today}
       onOpen={(key) => setOpen({ type: "entry", key })}
+      onPayGroup={onPayGroup}
     />
   );
   const incomeRows = (incomes: Income[]) =>
@@ -86,6 +89,8 @@ export function MonthScreen({
     ));
 
   const opened = open && findItem(view, open);
+  const openGroup =
+    open?.type === "group" && pending.find((line) => line.group === open.key);
 
   return (
     <>
@@ -110,7 +115,7 @@ export function MonthScreen({
         <List>{incomeRows(expected)}</List>
       </Section>
       <Section title="Por pagar" show={pending.length > 0}>
-        {entryList(pending)}
+        {entryList(pending, (key) => setOpen({ type: "group", key }))}
       </Section>
       <Section
         title="Listo"
@@ -148,6 +153,14 @@ export function MonthScreen({
       {open?.type === "add" && (
         <AddSheet
           month={view.month}
+          today={today}
+          onClose={close}
+          onDone={finish}
+        />
+      )}
+      {openGroup && (
+        <GroupSheet
+          line={openGroup}
           today={today}
           onClose={close}
           onDone={finish}
@@ -302,10 +315,13 @@ function EntryLines({
   lines,
   today,
   onOpen,
+  onPayGroup,
 }: {
   lines: Line[];
   today: IsoDate;
   onOpen: (key: string) => void;
+  /** Solo si los grupos de esta lista se pueden pagar. */
+  onPayGroup?: (group: string) => void;
 }) {
   const row = (entry: Entry) => (
     <Row
@@ -323,9 +339,11 @@ function EntryLines({
         line.group === null ? (
           row(line.entries[0])
         ) : (
-          <li key={line.group}>
+          <li key={line.group} className="relative">
             <details className="group">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-2 hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+              <summary
+                className={`flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-2 hover:bg-surface-hover [&::-webkit-details-marker]:hidden ${onPayGroup ? "pr-20" : ""}`}
+              >
                 <span className="flex min-w-0 items-center gap-2">
                   <svg
                     viewBox="0 0 24 24"
@@ -352,6 +370,17 @@ function EntryLines({
                 {line.entries.map(row)}
               </ul>
             </details>
+            {onPayGroup && (
+              // Fuera del resumen, para que pagar no abra ni cierre el grupo.
+              <button
+                type="button"
+                onClick={() => onPayGroup(line.group ?? "")}
+                aria-label={`Pagar ${line.group}`}
+                className="absolute top-1.5 right-0 h-11 cursor-pointer rounded-lg border border-border bg-surface px-3 text-sm font-medium text-accent hover:bg-surface-hover"
+              >
+                Pagar
+              </button>
+            )}
           </li>
         ),
       )}

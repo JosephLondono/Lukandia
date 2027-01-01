@@ -6,6 +6,7 @@ import {
   correctPending,
   createEntry,
   deleteEntry,
+  payEntries,
   payEntry,
   setMonthAmount,
   skipEntry,
@@ -21,7 +22,15 @@ import {
 } from "@/data/incomes";
 import { Rejected } from "@/domain/rejected";
 import { findEntry, findIncome } from "./find";
-import { date, money, month, name, optionalDate } from "./inputs";
+import {
+  date,
+  jsonList,
+  money,
+  moneyNumber,
+  month,
+  name,
+  optionalDate,
+} from "./inputs";
 import { createSave } from "./save";
 
 const save = createSave("/", {});
@@ -37,6 +46,42 @@ export async function pay(form: FormData) {
       throw new Rejected("Este gasto ya estaba pagado.");
     }
   });
+}
+
+const MAX_GROUP = 100;
+
+/** Paga de una vez los gastos elegidos de un grupo. */
+export async function payGroup(form: FormData) {
+  return save(
+    z.object({
+      month,
+      on: date,
+      payments: jsonList(
+        z.object({ key: z.string().min(1), amount: moneyNumber }),
+        MAX_GROUP,
+      ),
+    }),
+    form,
+    async (tx, { month, on, payments }) => {
+      const found = [];
+      for (const { key, amount } of payments) {
+        found.push({ entry: await findEntry(tx, month, key), amount });
+      }
+      await payEntries(tx, found, on);
+    },
+  );
+}
+
+export async function undoGroup(form: FormData) {
+  return save(
+    z.object({ month, keys: jsonList(z.string().min(1), MAX_GROUP) }),
+    form,
+    async (tx, { month, keys }) => {
+      for (const key of keys) {
+        await undoEntry(tx, await findEntry(tx, month, key));
+      }
+    },
+  );
 }
 
 export async function receive(form: FormData) {
