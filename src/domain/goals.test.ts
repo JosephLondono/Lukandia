@@ -3,8 +3,12 @@ import {
   goalProgress,
   type Installment,
   payInstallment,
+  planByAmount,
   planInstallments,
   postponeInstallment,
+  rebalance,
+  statusAfterPayment,
+  undoInstallment,
 } from "./goals";
 
 const plan = (total: number, months: number): Installment[] =>
@@ -100,4 +104,74 @@ test("no modifica la lista original", () => {
   const before = structuredClone(installments);
   payInstallment(installments, "1", 100_000, "next");
   expect(installments).toEqual(before);
+});
+
+test("planear por valor mensual deja el resto en el último abono", () => {
+  expect(summary(planByAmount(2_000_000, "2030-01-01", 750_000))).toEqual([
+    ["2030-01", 750_000],
+    ["2030-02", 750_000],
+    ["2030-03", 500_000],
+  ]);
+  expect(planByAmount(100, "2030-01-01", 500)).toHaveLength(1);
+  expect(() => planByAmount(1_000_000, "2030-01-01", 1)).toThrow("diez años");
+  expect(() => planByAmount(100, "2030-01-01", 0)).toThrow("mayor que cero");
+  expect(() => planInstallments(100_000, "2030-01-01", 121)).toThrow("120");
+});
+
+test("un mes nuevo no cae en el pasado", () => {
+  // Se paga o se mueve en junio un abono que venció en enero.
+  const late = plan(250_000, 1);
+  expect(
+    summary(payInstallment(late, "1", 100_000, "new-month", "2030-07-01")),
+  ).toEqual([
+    ["2030-01", 100_000],
+    ["2030-07", 150_000],
+  ]);
+  expect(summary(postponeInstallment(late, "1", "2030-07-01"))).toEqual([
+    ["2030-07", 250_000],
+  ]);
+});
+
+describe("deshacer un abono", () => {
+  // Los abonos nuevos reciben id al guardarse.
+  const saved = (items: Installment[]) =>
+    items.map((item, i) => ({ ...item, id: item.id ?? `nuevo-${i}` }));
+
+  test("quita el mes que se había creado por pagar menos", () => {
+    const before = plan(500_000, 2);
+    const paid = saved(payInstallment(before, "1", 100_000));
+    expect(undoInstallment(paid, "1", 500_000)).toEqual(before);
+  });
+
+  test("devuelve lo descontado por pagar más", () => {
+    const before = plan(1_000_000, 4);
+    for (const amount of [300_000, 400_000, 500_000]) {
+      const paid = payInstallment(before, "1", amount);
+      const undone = undoInstallment(paid, "1", 1_000_000);
+      expect(summary(undone)).toEqual(summary(before));
+    }
+  });
+});
+
+test("cambiar el total reparte la diferencia o la deja en un mes nuevo", () => {
+  const paid = payInstallment(plan(750_000, 3), "1", 250_000);
+  const amounts = (items: Installment[]) => summary(items).map(([, a]) => a);
+  expect(amounts(rebalance(paid, 950_000, "spread"))).toEqual([
+    250_000, 350_000, 350_000,
+  ]);
+  expect(amounts(rebalance(paid, 950_000, "new-month"))).toEqual([
+    250_000, 250_000, 250_000, 200_000,
+  ]);
+  expect(amounts(rebalance(paid, 400_000, "spread"))).toEqual([
+    250_000, 150_000,
+  ]);
+  expect(() => rebalance(paid, 200_000, "spread")).toThrow("más de lo que");
+});
+
+test("deudas y ahorros terminan al completarse; una compra espera", () => {
+  const paid = payInstallment(plan(100, 1), "1", 100);
+  expect(statusAfterPayment("debt", 100, paid)).toBe("done");
+  expect(statusAfterPayment("saving", 100, paid)).toBe("done");
+  expect(statusAfterPayment("purchase", 100, paid)).toBe("active");
+  expect(statusAfterPayment("debt", 100, plan(100, 1))).toBe("active");
 });

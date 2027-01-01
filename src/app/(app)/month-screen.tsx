@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/button";
+import type { Goal } from "@/data/goals";
 import { amountOf } from "@/domain/balance";
 import { type IsoDate, monthOf } from "@/domain/dates";
 import { formatMoney } from "@/domain/money";
@@ -23,6 +24,7 @@ import { formatMonth, formatShortDate } from "@/lib/dates-es";
 import { AddSheet } from "./add-sheet";
 import { EntrySheet } from "./entry-sheet";
 import { IncomeSheet } from "./income-sheet";
+import { InstallmentSheet } from "./installment-sheet";
 import { monthHref } from "./month-url";
 import { type Undoable, UndoToast } from "./undo-toast";
 
@@ -31,10 +33,12 @@ type Open = { type: "add" | "entry" | "income"; key: string };
 export function MonthScreen({
   overview,
   recurring,
+  goals,
   today,
 }: {
   overview: MonthOverview;
   recurring: readonly Recurring[];
+  goals: Goal[];
   today: IsoDate;
 }) {
   const { view } = overview;
@@ -84,6 +88,8 @@ export function MonthScreen({
   const openEntry =
     open?.type === "entry" &&
     view.entries.find((entry) => entryKey(entry) === open.key);
+  const openGoal =
+    openEntry && goals.find((goal) => goal.id === openEntry.goalId);
   const openIncome =
     open?.type === "income" &&
     view.incomes.find((income) => incomeKey(income) === open.key);
@@ -154,7 +160,17 @@ export function MonthScreen({
           onDone={finish}
         />
       )}
-      {openEntry && (
+      {openEntry && openGoal && (
+        <InstallmentSheet
+          entry={openEntry}
+          goal={openGoal}
+          today={today}
+          linkToGoal
+          onClose={close}
+          onDone={finish}
+        />
+      )}
+      {openEntry && !openGoal && (
         <EntrySheet
           entry={openEntry}
           today={today}

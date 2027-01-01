@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
+import { Suspense } from "react";
 
 const items = [
   { href: "/", label: "Mes", icon: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" },
@@ -20,7 +21,19 @@ const items = [
 
 /** Barra inferior en el celular y lateral en el PC. */
 export function Nav() {
-  const pathname = usePathname();
+  // El menú aparece de inmediato; la sección actual se marca al conocerla.
+  return (
+    <Suspense fallback={<Links section={null} />}>
+      <CurrentLinks />
+    </Suspense>
+  );
+}
+
+function CurrentLinks() {
+  return <Links section={useSelectedLayoutSegment() ?? ""} />;
+}
+
+function Links({ section }: { section: string | null }) {
   return (
     <nav
       aria-label="Principal"
@@ -31,8 +44,7 @@ export function Nav() {
       </p>
       <ul className="grid grid-cols-4 md:flex md:flex-col md:gap-1">
         {items.map(({ href, label, icon }) => {
-          const current =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const current = href === `/${section}`;
           return (
             <li key={href}>
               <Link

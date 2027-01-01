@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireUser } from "@/data/auth";
+import { listGoals } from "@/data/goals";
 import { loadFinances } from "@/data/month";
 import { withUser } from "@/data/with-user";
 import { addMonths, type Month, monthOf } from "@/domain/dates";
@@ -25,9 +26,10 @@ async function MonthContent({ searchParams }: Props) {
   const current = monthOf(now);
   const month = monthFromUrl((await searchParams).mes) ?? current;
   const until = month > current ? month : current;
-  const finances = await withUser((tx) =>
-    loadFinances(tx, "2000-01-01", until),
-  );
+  const { finances, goals } = await withUser(async (tx) => ({
+    finances: await loadFinances(tx, "2000-01-01", until),
+    goals: await listGoals(tx),
+  }));
 
   return (
     <>
@@ -36,6 +38,7 @@ async function MonthContent({ searchParams }: Props) {
         key={month}
         overview={monthOverview(finances, month, current)}
         recurring={finances.recurring}
+        goals={goals}
         today={now}
       />
     </>

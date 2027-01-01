@@ -3,7 +3,7 @@
 import { type ComponentProps, type ReactNode, useId } from "react";
 import { addMonths, type Month } from "@/domain/dates";
 import { groupThousands } from "@/domain/money";
-import { MONTH_NAMES } from "@/lib/dates-es";
+import { formatMonthAbbr, MONTH_NAMES } from "@/lib/dates-es";
 
 const control =
   "h-12 w-full rounded-lg border border-border bg-background px-3 text-base";
@@ -30,11 +30,14 @@ export function MoneyField({
   name,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
-  name: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
+  /** Para listas: más baja y con la etiqueta solo para lectores de pantalla. */
+  compact?: boolean;
 }) {
   const id = useId();
 
@@ -54,11 +57,11 @@ export function MoneyField({
 
   return (
     <div>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {!compact && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
       <div className="relative">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xl text-muted"
+          className={`pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted ${compact ? "" : "text-xl"}`}
         >
           $
         </span>
@@ -71,7 +74,8 @@ export function MoneyField({
           autoComplete="off"
           placeholder="0"
           required
-          className={`${control} h-14 pl-8 text-xl tabular-nums`}
+          aria-label={compact ? label : undefined}
+          className={`${control} tabular-nums ${compact ? "pl-7" : "h-14 pl-8 text-xl"}`}
         />
       </div>
     </div>
@@ -140,6 +144,37 @@ export function MonthField({
         </select>
       </div>
     </fieldset>
+  );
+}
+
+/** Un mes en una sola lista, para usar en filas. */
+export function MonthSelect({
+  label,
+  value,
+  from,
+  onChange,
+}: {
+  label: string;
+  value: Month;
+  /** Primer mes de la lista; si el actual es anterior, empieza en ese. */
+  from: Month;
+  onChange: (month: Month) => void;
+}) {
+  const first = value < from ? value : from;
+  const months = Array.from({ length: 144 }, (_, i) => addMonths(first, i));
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={control}
+    >
+      {months.map((month) => (
+        <option key={month} value={month}>
+          {formatMonthAbbr(month)}
+        </option>
+      ))}
+    </select>
   );
 }
 

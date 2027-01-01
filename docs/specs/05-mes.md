@@ -33,7 +33,7 @@ Flechas para cambiar de mes, y un botón para volver al actual.
 - El sobrante no pasa al mes siguiente. El **acumulado** se muestra aparte, desde el primer mes con datos.
 - Un gasto pendiente de un mes pasado sigue en su mes, y la app avisa que quedó atrasado.
 - Un sobrante negativo se muestra con signo y texto, no solo con color.
-- Un abono de una meta se paga completo desde aquí. Pagar otro valor llega con la spec 6.
+- Un abono de una meta se paga desde aquí igual que desde Metas (spec 6).
 
 ## Pasos
 

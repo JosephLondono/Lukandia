@@ -6,9 +6,7 @@ import type { ActionResult } from "@/components/action-form";
 import { endSession, getCurrentUser } from "@/data/auth";
 import type { Transaction } from "@/data/run-as-user";
 import { withUser } from "@/data/with-user";
-
-/** Un problema que la persona puede entender. No se guarda nada. */
-export class Rejected extends Error {}
+import { Rejected } from "@/domain/rejected";
 
 /**
  * Crea la función que usan las acciones de una pantalla: valida lo recibido y

@@ -8,7 +8,7 @@ export type Undoable = {
   id: number;
   text: string;
   undo: (data: FormData) => Promise<ActionResult>;
-  fields: { month: string; key: string };
+  fields: Record<string, string>;
 };
 
 const VISIBLE_MS = 8_000;
@@ -32,8 +32,9 @@ export function UndoToast({
 
   function handleUndo() {
     const data = new FormData();
-    data.set("month", undoable.fields.month);
-    data.set("key", undoable.fields.key);
+    for (const [name, value] of Object.entries(undoable.fields)) {
+      data.set(name, value);
+    }
     run(data);
   }
 

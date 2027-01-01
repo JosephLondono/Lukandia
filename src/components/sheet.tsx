@@ -27,13 +27,19 @@ export function Sheet({
       dialog.querySelector<HTMLElement>("[data-autofocus]") ??
       dialog.querySelector<HTMLElement>("input:not([type=hidden])");
     target?.focus();
+    // Al ir a otra página, esta queda oculta en memoria: sin cerrarla, la hoja
+    // seguiría bloqueando el desplazamiento.
+    return () => dialog.close();
   }, []);
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={(event) => {
+        // El aviso llega tarde: la hoja pudo haberse vuelto a abrir.
+        if (!event.currentTarget.open) onClose();
+      }}
       className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-surface text-foreground backdrop:bg-black/50 md:my-auto md:max-w-md md:rounded-2xl"
     >
       <div className="px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
