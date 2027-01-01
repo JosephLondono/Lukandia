@@ -30,7 +30,7 @@ async function run(...args: string[]) {
 const checks = [run("run", "typecheck")];
 // `bun test` falla cuando no existe ningún test.
 const tests = new Bun.Glob("src/**/*.test.{ts,tsx}").scanSync({ cwd: root });
-if (!tests.next().done) checks.push(run("test"));
+if (!tests.next().done) checks.push(run("run", "test"));
 
 const failures = (await Promise.all(checks)).filter(Boolean);
 if (failures.length > 0) {

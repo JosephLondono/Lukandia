@@ -4,17 +4,27 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && bun scripts/check-bundle.ts",
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
-    "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "test:db": "bun --env-file=.env.local test tests/db",
+    "db:start": "bun scripts/db-start.ts",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:migrate": "supabase migration up",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "drizzle-orm": "0.45.4",
     "next": "16.5.3",
+    "postgres": "3.4.12",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
@@ -24,6 +34,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "drizzle-kit": "0.31.11",
+    "supabase": "3.8.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },

@@ -7,11 +7,15 @@
   "permissions": {
     "allow": [
       "Bash(bun test *)",
+      "Bash(bun run test)",
+      "Bash(bun run test:db)",
       "Bash(bun run lint)",
       "Bash(bun run format)",
       "Bash(bun run typecheck)",
       "Bash(bun run build)",
       "PowerShell(bun test *)",
+      "PowerShell(bun run test)",
+      "PowerShell(bun run test:db)",
       "PowerShell(bun run lint)",
       "PowerShell(bun run format)",
       "PowerShell(bun run typecheck)",
