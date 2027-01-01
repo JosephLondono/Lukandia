@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import {
   cancelGoal,
+  changeGoalInstallment,
   createGoal,
   deleteGoal,
   finishPurchase,
@@ -234,4 +235,15 @@ test.each([
   expect(await load()).toMatchObject({ status: "done", targetAmount: cost });
   const march = await run((tx) => loadMonth(tx, "2030-03-01"));
   expect(march.expenses).toBe(extra);
+});
+
+test("cambiar un abono pendiente reacomoda los demás", async () => {
+  const id = await create(600, 3);
+  const first = (await load()).installments[0].id ?? "";
+  await run((tx) => changeGoalInstallment(tx, id, first, 100, "spread", NEXT));
+  expect(plan(await load())).toEqual([
+    ["01", 100, "pending"],
+    ["02", 250, "pending"],
+    ["03", 250, "pending"],
+  ]);
 });

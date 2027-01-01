@@ -5,22 +5,21 @@ import { useState } from "react";
 import { Button } from "@/components/button";
 import { Sheet } from "@/components/sheet";
 import type { Goal } from "@/data/goals";
-import { type IsoDate, monthOf } from "@/domain/dates";
+import { type IsoDate, type Month, monthOf } from "@/domain/dates";
 import { goalProgress, lastPendingMonth } from "@/domain/goals";
 import { formatMoney } from "@/domain/money";
 import { isLate } from "@/domain/month-overview";
-import type { Finances } from "@/domain/month-view";
 import { formatMonth } from "@/lib/dates-es";
 import { closedText, kindLabels, ProgressBar } from "./goal-progress";
 import { NewGoalForm } from "./new-goal-form";
 
 export function GoalsScreen({
   goals,
-  finances,
+  leftovers,
   today,
 }: {
   goals: Goal[];
-  finances: Finances;
+  leftovers: Record<Month, number>;
   today: IsoDate;
 }) {
   const [adding, setAdding] = useState(false);
@@ -73,7 +72,7 @@ export function GoalsScreen({
       {adding && (
         <Sheet title="Agregar meta" onClose={close}>
           <NewGoalForm
-            finances={finances}
+            leftovers={leftovers}
             month={monthOf(today)}
             onDone={close}
           />

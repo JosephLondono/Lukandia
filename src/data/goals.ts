@@ -1,6 +1,7 @@
 import { and, asc, eq, getTableColumns, isNotNull, ne } from "drizzle-orm";
 import type { IsoDate, Month } from "@/domain/dates";
 import {
+  changeInstallment,
   type GoalKind,
   goalProgress,
   type Installment,
@@ -125,6 +126,24 @@ export async function undoGoalPayment(
     .where(eq(entries.id, entryId));
   const reopened = await lockGoal(tx, goalId);
   await replacePending(tx, reopened, plan ? withPlan(reopened, plan) : after);
+}
+
+/** Cambia el valor de un abono pendiente y reacomoda los demás. */
+export async function changeGoalInstallment(
+  tx: Transaction,
+  goalId: string,
+  entryId: string,
+  amount: Money,
+  strategy: ShortfallStrategy,
+  notBefore: Month,
+): Promise<void> {
+  const goal = await lockActive(tx, goalId);
+  const { installments } = goal;
+  await replacePending(
+    tx,
+    goal,
+    changeInstallment(installments, entryId, amount, strategy, notBefore),
+  );
 }
 
 /** Este mes no se paga: el abono pasa al final del plan. */

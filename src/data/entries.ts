@@ -3,7 +3,7 @@ import type { IsoDate, Month } from "@/domain/dates";
 import type { Money } from "@/domain/money";
 import type { Entry } from "@/domain/month-view";
 import { recurringAmountForMonth } from "@/domain/recurring";
-import { listRecurring } from "./recurring";
+import { listRecurring, setRecurringAmount } from "./recurring";
 import type { Transaction } from "./run-as-user";
 import { entries } from "./schema";
 
@@ -120,14 +120,33 @@ export async function setMonthAmount(
   entry: Entry,
   amount: Money,
 ): Promise<void> {
+  const isPending = eq(entries.status, "pending");
   if ((await calculatedAmount(tx, entry)) === amount) {
-    return deleteEntry(tx, entry);
+    // Sin cambio propio no hace falta guardarlo. Nunca borra un pago.
+    if (!entry.id) return;
+    await tx.delete(entries).where(and(eq(entries.id, entry.id), isPending));
+    return;
   }
   const id = await ensureSaved(tx, entry);
   await tx
     .update(entries)
     .set({ plannedAmount: amount })
-    .where(and(eq(entries.id, id), eq(entries.status, "pending")));
+    .where(and(eq(entries.id, id), isPending));
+}
+
+/**
+ * Cambia el valor de un gasto fijo desde un mes en adelante. Si ese mes tenía
+ * un valor propio, lo reemplaza.
+ */
+export async function setAmountFrom(
+  tx: Transaction,
+  entry: Entry,
+  amount: Money,
+): Promise<void> {
+  if (!entry.recurringExpenseId) throw new Error("No es un gasto fijo");
+  const { recurringExpenseId, month } = entry;
+  await setRecurringAmount(tx, recurringExpenseId, amount, month);
+  await setMonthAmount(tx, entry, amount);
 }
 
 export async function deleteEntry(

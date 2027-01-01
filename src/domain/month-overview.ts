@@ -95,7 +95,8 @@ function pendingIn(finances: Finances, month: Month): number {
   return entries.filter((entry) => entry.status === "pending").length;
 }
 
-function firstMonth(finances: Finances): Month | null {
+/** El primer mes con algún dato, o `null` si no hay ninguno. */
+export function firstMonth(finances: Finances): Month | null {
   const months = [
     ...finances.salaryRates.map((rate) => monthOf(rate.effectiveFrom)),
     ...finances.recurring.map((expense) => monthOf(expense.startsOn)),
@@ -106,7 +107,7 @@ function firstMonth(finances: Finances): Month | null {
 }
 
 /** Del primero al último, ambos incluidos. Vacío si están al revés. */
-function monthsBetween(from: Month, to: Month): Month[] {
+export function monthsBetween(from: Month, to: Month): Month[] {
   const months: Month[] = [];
   for (let month = from; month <= to; month = addMonths(month, 1)) {
     months.push(month);

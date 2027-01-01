@@ -122,6 +122,36 @@ export async function undoIncome(
     .where(eq(incomes.id, income.id));
 }
 
+/** Cambia el salario solo en un mes que aún no se ha recibido. */
+export async function setSalaryForMonth(
+  tx: Transaction,
+  income: Income,
+  amount: Money,
+): Promise<void> {
+  const isPending = eq(incomes.status, "pending");
+  const calculated = salaryForMonth(await listSalaryRates(tx), income.month);
+  if (calculated === amount) {
+    if (!income.id) return;
+    await tx.delete(incomes).where(and(eq(incomes.id, income.id), isPending));
+    return;
+  }
+  const id = income.id ?? (await saveSalary(tx, income));
+  await tx
+    .update(incomes)
+    .set({ plannedAmount: amount })
+    .where(and(eq(incomes.id, id), isPending));
+}
+
+/** Cambia el salario desde el día 1 de un mes en adelante. */
+export async function setSalaryFrom(
+  tx: Transaction,
+  income: Income,
+  amount: Money,
+): Promise<void> {
+  await setSalary(tx, { monthlyAmount: amount, effectiveFrom: income.month });
+  await setSalaryForMonth(tx, income, amount);
+}
+
 export async function correctReceived(
   tx: Transaction,
   income: Income,

@@ -19,38 +19,14 @@ import {
   receiveIncome,
   undoIncome,
 } from "@/data/incomes";
-import { loadMonth } from "@/data/month";
-import type { Transaction } from "@/data/run-as-user";
-import type { Month } from "@/domain/dates";
-import { entryKey, incomeKey } from "@/domain/month-view";
 import { Rejected } from "@/domain/rejected";
+import { findEntry, findIncome } from "./find";
 import { date, money, month, name, optionalDate } from "./inputs";
 import { createSave } from "./save";
 
 const save = createSave("/", {});
 
-// Cada acción busca el registro en su mes en vez de confiar en lo que envía el
-// navegador: así el valor planeado siempre sale de la base.
 const target = z.object({ month, key: z.string().min(1) });
-
-const GONE = "Ese registro ya no existe. Recarga la página.";
-const FROM_GOAL = "Los abonos de una meta se cambian desde Metas.";
-
-async function findEntry(tx: Transaction, month: Month, key: string) {
-  const { entries } = await loadMonth(tx, month);
-  const entry = entries.find((item) => entryKey(item) === key);
-  if (!entry) throw new Rejected(GONE);
-  // Cambiar un abono reacomoda los demás: tiene sus propias acciones.
-  if (entry.goalId) throw new Rejected(FROM_GOAL);
-  return entry;
-}
-
-async function findIncome(tx: Transaction, month: Month, key: string) {
-  const { incomes } = await loadMonth(tx, month);
-  const income = incomes.find((item) => incomeKey(item) === key);
-  if (!income) throw new Rejected(GONE);
-  return income;
-}
 
 const payment = target.extend({ amount: money, on: date });
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Page } from "@/components/page";
 import { requireUser } from "@/data/auth";
 import { listSalaryRates, listSavedSalaryMonths } from "@/data/incomes";
 import { listRecurring } from "@/data/recurring";
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Ajustes" };
 
 export default function SettingsPage() {
   return (
-    <>
+    <Page>
       <h1 className="text-2xl font-semibold tracking-tight">Ajustes</h1>
       <p className="mt-1 text-muted">Lo que se repite cada mes.</p>
       <Suspense fallback={<Loading />}>
         <Settings />
       </Suspense>
-    </>
+    </Page>
   );
 }
 

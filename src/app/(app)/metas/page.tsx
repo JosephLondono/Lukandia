@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Page } from "@/components/page";
 import { requireUser } from "@/data/auth";
 import { listGoals } from "@/data/goals";
 import { loadFinances } from "@/data/month";
 import { withUser } from "@/data/with-user";
 import { monthOf } from "@/domain/dates";
+import { leftoverByMonth, PLANNING_MONTHS } from "@/domain/plan-table";
 import { today } from "@/lib/dates-es";
 import { GoalsScreen } from "./goals-screen";
 
@@ -12,13 +14,13 @@ export const metadata: Metadata = { title: "Metas" };
 
 export default function GoalsPage() {
   return (
-    <>
+    <Page>
       <h1 className="text-2xl font-semibold tracking-tight">Metas</h1>
       <p className="mt-1 text-muted">Deudas, ahorros y compras.</p>
       <Suspense fallback={<Loading />}>
         <Goals />
       </Suspense>
-    </>
+    </Page>
   );
 }
 
@@ -30,7 +32,13 @@ async function Goals() {
     goals: await listGoals(tx),
     finances: await loadFinances(tx, monthOf(now), "2099-12-01"),
   }));
-  return <GoalsScreen goals={goals} finances={finances} today={now} />;
+  return (
+    <GoalsScreen
+      goals={goals}
+      leftovers={leftoverByMonth(finances, monthOf(now), PLANNING_MONTHS)}
+      today={now}
+    />
+  );
 }
 
 function Loading() {

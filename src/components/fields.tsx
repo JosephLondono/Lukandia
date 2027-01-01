@@ -24,6 +24,20 @@ export function TextField({
   );
 }
 
+/** Pone los puntos de miles en lo escrito, sin mover el cursor de su número. */
+export function formatMoneyInput(input: HTMLInputElement): string {
+  const before = input.value.slice(0, input.selectionStart ?? undefined);
+  const digits = before.replace(/\D/g, "").length;
+  const text = groupThousands(input.value).slice(0, 15);
+  let position = 0;
+  for (let seen = 0; seen < digits && position < text.length; position++) {
+    if (text[position] !== ".") seen++;
+  }
+  input.value = text;
+  input.setSelectionRange(position, position);
+  return text;
+}
+
 /** Teclado numérico, con los puntos de miles mientras se escribe. */
 export function MoneyField({
   label,
@@ -41,20 +55,6 @@ export function MoneyField({
 }) {
   const id = useId();
 
-  function handleChange(input: HTMLInputElement) {
-    // Agregar puntos movería el cursor: se deja tras el mismo número.
-    const before = input.value.slice(0, input.selectionStart ?? undefined);
-    const digits = before.replace(/\D/g, "").length;
-    const text = groupThousands(input.value).slice(0, 15);
-    let position = 0;
-    for (let seen = 0; seen < digits && position < text.length; position++) {
-      if (text[position] !== ".") seen++;
-    }
-    input.value = text;
-    input.setSelectionRange(position, position);
-    onChange(text);
-  }
-
   return (
     <div>
       {!compact && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
@@ -69,7 +69,7 @@ export function MoneyField({
           id={id}
           name={name}
           value={value}
-          onChange={(event) => handleChange(event.currentTarget)}
+          onChange={(event) => onChange(formatMoneyInput(event.currentTarget))}
           inputMode="numeric"
           autoComplete="off"
           placeholder="0"
@@ -152,16 +152,20 @@ export function MonthSelect({
   label,
   value,
   from,
+  count = 144,
   onChange,
 }: {
   label: string;
   value: Month;
   /** Primer mes de la lista; si el actual es anterior, empieza en ese. */
   from: Month;
+  /** Cuántos meses ofrece. */
+  count?: number;
   onChange: (month: Month) => void;
 }) {
   const first = value < from ? value : from;
-  const months = Array.from({ length: 144 }, (_, i) => addMonths(first, i));
+  const months = Array.from({ length: count }, (_, i) => addMonths(first, i));
+  if (!months.includes(value)) months.push(value);
   return (
     <select
       aria-label={label}

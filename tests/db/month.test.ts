@@ -4,6 +4,7 @@ import {
   correctPending,
   createEntry,
   payEntry,
+  setAmountFrom,
   setMonthAmount,
   skipEntry,
   undoEntry,
@@ -12,6 +13,8 @@ import {
   createIncome,
   receiveIncome,
   setSalary,
+  setSalaryForMonth,
+  setSalaryFrom,
   undoIncome,
 } from "../../src/data/incomes";
 import { loadMonth } from "../../src/data/month";
@@ -172,4 +175,45 @@ test("gastos sueltos e ingresos extra", async () => {
   await withEntry("Mercado grande", undoEntry);
   const [loose] = (await load()).entries;
   expect(loose).toMatchObject({ status: "pending", actualAmount: null });
+});
+
+test("cambiar el valor nunca borra un pago hecho a la vez", async () => {
+  await withEntry("Gimnasio", (tx, entry) => setMonthAmount(tx, entry, 100));
+  // La pantalla tenía el gasto pendiente, y mientras tanto se pagó.
+  const [stale] = (await load()).entries;
+  await withEntry("Gimnasio", (tx, entry) => payEntry(tx, entry, payment(95)));
+  await run((tx) => setMonthAmount(tx, stale, 80));
+  await run((tx) => setAmountFrom(tx, stale, 90));
+  expect((await load()).entries).toMatchObject([
+    { status: "paid", actualAmount: 95 },
+  ]);
+});
+
+test("un valor nuevo desde un mes reemplaza el que tenía solo ese mes", async () => {
+  const expensesIn = async (month: string) =>
+    (await run((tx) => loadMonth(tx, month))).expenses;
+  await withEntry("Gimnasio", (tx, entry) => setMonthAmount(tx, entry, 100));
+  await withEntry("Gimnasio", (tx, entry) => setAmountFrom(tx, entry, 90));
+  expect(await expensesIn("2030-02-01")).toBe(80);
+  expect(await expensesIn(MONTH)).toBe(90);
+  expect(await expensesIn("2030-04-01")).toBe(90);
+});
+
+test("cambiar el salario solo un mes, o desde ese mes", async () => {
+  const incomeIn = async (month: string) =>
+    (await run((tx) => loadMonth(tx, month))).income;
+  const change = async (
+    work: typeof setSalaryForMonth | typeof setSalaryFrom,
+    amount: number,
+  ) => {
+    const [salary] = (await load()).incomes;
+    await run((tx) => work(tx, salary, amount));
+  };
+  await change(setSalaryForMonth, 700);
+  expect(await incomeIn(MONTH)).toBe(700);
+  expect(await incomeIn("2030-04-01")).toBe(1_000);
+  await change(setSalaryFrom, 1_200);
+  expect(await incomeIn("2030-02-01")).toBe(1_000);
+  expect(await incomeIn(MONTH)).toBe(1_200);
+  expect(await incomeIn("2030-04-01")).toBe(1_200);
 });
