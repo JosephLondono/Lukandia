@@ -6,7 +6,7 @@ Cada parte de la app tiene su spec. Se construye una a la vez, solo después de 
 |---|---|---|---|
 | 0 | Cálculos de finanzas (`src/domain/`) | Confiar en las cuentas | Hecha |
 | 1 | [Base de datos y conexión](01-base-de-datos.md) | Encender la app conectada a su base | Hecha |
-| 2 | [Login con Google](02-auth.md) | Entrar solo tú | En curso |
+| 2 | [Login con Google](02-auth.md) | Entrar solo tú | Hecha |
 | 3 | [Tablas y seguridad](03-tablas.md) | Guardar datos sin riesgo de mezclarlos | Propuesta |
 | 4 | [Ajustes: salario y gastos fijos](04-ajustes.md) | Registrar lo que se repite cada mes | Propuesta |
 | 5 | [Mes](05-mes.md) | Llevar el mes desde el celular | Propuesta |

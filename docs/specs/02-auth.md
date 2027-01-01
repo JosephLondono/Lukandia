@@ -21,7 +21,7 @@ Fuera: contraseñas, otros proveedores, perfil editable y configuración de prod
 4. La app crea la sesión en cookies y lleva a la página que se quería abrir.
 5. Si algo falla (se cancela, correo no autorizado, enlace vencido), vuelve a `/login` con un mensaje claro.
 
-## Decisiones propuestas
+## Decisiones
 
 1. **Lista de correos en la base:** una función rechaza el registro de cualquier correo que no esté en la lista. El correo no se escribe en el código; se agrega con `bun run db:allow <correo>`. La función también rechaza cualquier registro que no venga de Google.
 2. **Doble protección:** `src/proxy.ts` renueva la sesión y redirige; además, cada consulta y acción del servidor vuelve a comprobar el usuario.
@@ -80,8 +80,8 @@ El login con Google funciona con redirecciones, así que durante ese paso la bar
 
 ## Criterios de aceptación
 
-- [ ] El correo autorizado entra con Google y sigue dentro al recargar.
-- [ ] Otro correo no puede entrar, ve un mensaje claro y no queda registrado.
+- [x] El correo autorizado entra con Google y sigue dentro al recargar.
+- [x] Otro correo no puede entrar, ve un mensaje claro y no queda registrado.
 - [x] Sin sesión, una página privada lleva a `/login`, y al entrar vuelve a ella.
 - [x] La redirección final solo acepta rutas de la propia app.
 - [x] Las cookies de sesión son `httpOnly`, y `secure` en producción.
