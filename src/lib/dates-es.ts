@@ -35,6 +35,11 @@ export function formatDate(date: IsoDate): string {
   return `${Number(date.slice(8))} de ${formatMonth(date)}`;
 }
 
+/** `16 de marzo`, para cuando el año es evidente. */
+export function formatShortDate(date: IsoDate): string {
+  return `${Number(date.slice(8))} de ${nameOf(date)}`;
+}
+
 function nameOf(date: IsoDate): string {
   return MONTH_NAMES[Number(date.slice(5, 7)) - 1];
 }

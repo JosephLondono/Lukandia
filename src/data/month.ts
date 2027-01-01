@@ -1,21 +1,27 @@
 import type { Month } from "@/domain/dates";
-import { type MonthView, monthView } from "@/domain/month-view";
+import { type Finances, type MonthView, monthView } from "@/domain/month-view";
 import { listEntries } from "./entries";
 import { listIncomes, listSalaryRates } from "./incomes";
 import { listRecurring } from "./recurring";
 import type { Transaction } from "./run-as-user";
 
+/** Lo que se repite, y lo guardado entre dos meses, ambos incluidos. */
+export async function loadFinances(
+  tx: Transaction,
+  from: Month,
+  to: Month,
+): Promise<Finances> {
+  return {
+    salaryRates: await listSalaryRates(tx),
+    incomes: await listIncomes(tx, from, to),
+    recurring: await listRecurring(tx),
+    entries: await listEntries(tx, from, to),
+  };
+}
+
 export async function loadMonth(
   tx: Transaction,
   month: Month,
 ): Promise<MonthView> {
-  return monthView(
-    {
-      salaryRates: await listSalaryRates(tx),
-      incomes: await listIncomes(tx, month),
-      recurring: await listRecurring(tx),
-      entries: await listEntries(tx, month),
-    },
-    month,
-  );
+  return monthView(await loadFinances(tx, month, month), month);
 }

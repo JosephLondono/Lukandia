@@ -1,14 +1,19 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { type ReactNode, useState, useTransition } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useState,
+  useTransition,
+} from "react";
 import { Button } from "./button";
 
 /** `null` si se guardó, o el mensaje para la persona si no. */
 export type ActionResult = string | null;
 type Action = (data: FormData) => Promise<ActionResult>;
 
-function useAction(action: Action, onDone: () => void) {
+export function useAction(action: Action, onDone: () => void) {
   const [error, setError] = useState<ActionResult>(null);
   const [pending, startTransition] = useTransition();
 
@@ -39,11 +44,14 @@ export function ActionForm({
   action,
   onDone,
   submitLabel,
+  focusSubmit,
   children,
 }: {
   action: Action;
   onDone: () => void;
   submitLabel: string;
+  /** Para confirmar sin abrir el teclado. */
+  focusSubmit?: boolean;
   children: ReactNode;
 }) {
   const { error, pending, run } = useAction(action, onDone);
@@ -57,46 +65,60 @@ export function ActionForm({
     >
       {children}
       <ErrorMessage text={error} />
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending} data-autofocus={focusSubmit}>
         {pending ? "Guardando…" : submitLabel}
       </Button>
     </form>
   );
 }
 
-/** Botón para borrar: pide un segundo toque antes de hacerlo. */
-export function DeleteButton({
-  action,
-  fields,
-  onDone,
-  label,
-}: {
+type ActionButtonProps = {
   action: Action;
   fields: Record<string, string>;
   onDone: () => void;
   label: string;
+};
+
+/** Botón que hace algo sin formulario, por ejemplo omitir o deshacer. */
+export function ActionButton({
+  variant = "secondary",
+  confirmLabel,
+  ...props
+}: ActionButtonProps & {
+  variant?: ComponentProps<typeof Button>["variant"];
+  /** Si está, pide un segundo toque con este texto. */
+  confirmLabel?: string;
 }) {
-  const { error, pending, run } = useAction(action, onDone);
+  const { error, pending, run } = useAction(props.action, props.onDone);
   const [confirming, setConfirming] = useState(false);
 
   function handleClick() {
-    if (!confirming) return setConfirming(true);
+    if (confirmLabel && !confirming) return setConfirming(true);
     const data = new FormData();
-    for (const [name, value] of Object.entries(fields)) data.set(name, value);
+    for (const [name, value] of Object.entries(props.fields)) {
+      data.set(name, value);
+    }
     run(data);
   }
 
   return (
     <div className="mt-3 flex flex-col gap-3">
       <ErrorMessage text={error} />
-      <Button variant="danger" disabled={pending} onClick={handleClick}>
-        {pending
-          ? "Borrando…"
-          : confirming
-            ? "Toca otra vez para borrar"
-            : label}
+      <Button variant={variant} disabled={pending} onClick={handleClick}>
+        {pending ? "Un momento…" : confirming ? confirmLabel : props.label}
       </Button>
     </div>
+  );
+}
+
+/** Botón para borrar: pide un segundo toque antes de hacerlo. */
+export function DeleteButton(props: ActionButtonProps) {
+  return (
+    <ActionButton
+      {...props}
+      variant="danger"
+      confirmLabel="Toca otra vez para borrar"
+    />
   );
 }
 

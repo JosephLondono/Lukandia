@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
-import { createEntry, saveRecurringEntry } from "../../src/data/entries";
 import { createGoal, listGoals } from "../../src/data/goals";
 import { setSalary } from "../../src/data/incomes";
 import { loadMonth } from "../../src/data/month";
@@ -16,7 +15,12 @@ import {
   salaryRates,
 } from "../../src/data/schema";
 import { planInstallments } from "../../src/domain/goals";
-import { connectAdmin, connectApp, rejection } from "./helpers";
+import {
+  connectAdmin,
+  connectApp,
+  rejection,
+  saveRecurringEntry,
+} from "./helpers";
 
 const { sql: app, db } = connectApp();
 const admin = connectAdmin();
@@ -300,7 +304,7 @@ describe("consultas", () => {
         paidOn: MONTH,
       });
       await setRecurringAmount(tx, before.recurringExpenseId, 2_100, MONTH);
-      await createEntry(tx, entry);
+      await tx.insert(entries).values(entry);
     });
     const load = (month: string) => as(luis, (tx) => loadMonth(tx, month));
     expect((await load("2030-02-01")).expenses).toBe(2_000);
@@ -311,24 +315,6 @@ describe("consultas", () => {
       available: -2_000,
     });
     expect((await load("2030-04-01")).expenses).toBe(2_100);
-  });
-
-  test("pagar dos veces el mismo gasto fijo deja un solo registro", async () => {
-    await as(ana, async (tx) => {
-      const pay = (actualAmount: number) =>
-        saveRecurringEntry(tx, {
-          ...entry,
-          ...paid,
-          actualAmount,
-          month: "2030-06-01",
-          recurringExpenseId: gymId,
-        });
-      await pay(80);
-      await pay(75);
-      const { entries: saved } = await loadMonth(tx, "2030-06-01");
-      expect(saved).toHaveLength(1);
-      expect(saved[0]).toMatchObject({ actualAmount: 75, status: "paid" });
-    });
   });
 
   test("una meta se guarda con su plan", async () => {

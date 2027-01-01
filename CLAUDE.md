@@ -28,6 +28,7 @@ Usar siempre Bun, nunca npm, pnpm ni yarn.
 ## Estructura
 
 - `src/app/`: pantallas y rutas
+- `src/app/(app)/`: páginas privadas. Cada acción valida con `inputs.ts` y guarda con `createSave()`
 - `src/components/`: interfaz compartida. Los formularios van en `Sheet` con `ActionForm`; los montos, con `MoneyField`
 - `src/domain/`: reglas y cálculos de finanzas. TypeScript puro: no importa Next.js, React ni Supabase
 - `src/data/`: acceso a datos (Drizzle) y sesión. Las páginas privadas usan `requireUser()` y toda consulta pasa por `withUser()`

@@ -22,6 +22,7 @@ Flechas para cambiar de mes, y un botón para volver al actual.
 | Agregar ingreso extra | Desde el mismo botón `+` |
 | Recibir salario | Igual que pagar; se puede corregir el monto |
 | Omitir | Solo este mes, para gastos fijos |
+| Cambiar el valor de un mes | Desde el gasto fijo; los demás meses no cambian |
 | Deshacer | Tras pagar u omitir, un aviso permite revertirlo |
 | Corregir o borrar | Desde el detalle del gasto |
 
@@ -32,6 +33,7 @@ Flechas para cambiar de mes, y un botón para volver al actual.
 - El sobrante no pasa al mes siguiente. El **acumulado** se muestra aparte, desde el primer mes con datos.
 - Un gasto pendiente de un mes pasado sigue en su mes, y la app avisa que quedó atrasado.
 - Un sobrante negativo se muestra con signo y texto, no solo con color.
+- Un abono de una meta se paga completo desde aquí. Pagar otro valor llega con la spec 6.
 
 ## Pasos
 
@@ -42,9 +44,9 @@ Flechas para cambiar de mes, y un botón para volver al actual.
 
 ## Criterios de aceptación
 
-- [ ] Pagar un gasto con su valor previsto toma dos toques.
-- [ ] Agregar un gasto toma menos de diez segundos en el celular.
-- [ ] Pagar un valor distinto actualiza el sobrante, y el planeado se conserva.
-- [ ] Tocar dos veces seguidas no paga dos veces.
-- [ ] Deshacer deja todo como estaba.
-- [ ] Los totales coinciden con los de un mes de ejemplo calculado a mano.
+- [x] Pagar un gasto con su valor previsto toma dos toques.
+- [x] Agregar un gasto toma menos de diez segundos en el celular.
+- [x] Pagar un valor distinto actualiza el sobrante, y el planeado se conserva.
+- [x] Tocar dos veces seguidas no paga dos veces.
+- [x] Deshacer deja todo como estaba.
+- [x] Los totales coinciden con los de un mes de ejemplo calculado a mano.

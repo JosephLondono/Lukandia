@@ -1,49 +1,172 @@
-import { eq, isNotNull } from "drizzle-orm";
-import type { Month } from "@/domain/dates";
+import { and, between, eq, getTableColumns, isNotNull, ne } from "drizzle-orm";
+import type { IsoDate, Month } from "@/domain/dates";
+import type { Money } from "@/domain/money";
+import type { Entry } from "@/domain/month-view";
+import { recurringAmountForMonth } from "@/domain/recurring";
+import { listRecurring } from "./recurring";
 import type { Transaction } from "./run-as-user";
 import { entries } from "./schema";
 
-type NewEntry = Omit<
-  typeof entries.$inferInsert,
-  "id" | "userId" | "createdAt"
->;
+const { userId: _, createdAt: __, ...columns } = getTableColumns(entries);
 
-export function listEntries(tx: Transaction, month: Month) {
+export type Payment = { amount: Money; on: IsoDate };
+
+/** Gastos y abonos guardados entre dos meses, ambos incluidos. */
+export function listEntries(
+  tx: Transaction,
+  from: Month,
+  to: Month,
+): Promise<Entry[]> {
   return tx
-    .select()
+    .select(columns)
     .from(entries)
-    .where(eq(entries.month, month))
-    .orderBy(entries.dueOn, entries.createdAt);
+    .where(between(entries.month, from, to))
+    .orderBy(entries.createdAt);
 }
 
-/** Un gasto suelto. */
+/** Un gasto suelto, ya pagado o pendiente. */
 export async function createEntry(
   tx: Transaction,
-  entry: Omit<NewEntry, "goalId" | "recurringExpenseId">,
+  entry: {
+    month: Month;
+    name: string;
+    amount: Money;
+    dueOn: IsoDate | null;
+    paidOn: IsoDate | null;
+  },
 ): Promise<void> {
-  await tx.insert(entries).values(entry);
+  const { amount, paidOn, ...rest } = entry;
+  await tx.insert(entries).values({
+    ...rest,
+    plannedAmount: amount,
+    ...(paidOn && { status: "paid", actualAmount: amount, paidOn }),
+  });
 }
 
-/**
- * Guarda un gasto fijo de un mes al pagarlo, cambiarlo u omitirlo. Si ya
- * estaba guardado, lo actualiza: nunca quedan dos.
- */
-export async function saveRecurringEntry(
+/** Devuelve `false` si ya estaba pagado: dos toques no pagan dos veces. */
+export async function payEntry(
   tx: Transaction,
-  entry: Omit<NewEntry, "goalId"> & { recurringExpenseId: string },
+  entry: Entry,
+  { amount, on }: Payment,
+): Promise<boolean> {
+  const id = await ensureSaved(tx, entry);
+  const updated = await tx
+    .update(entries)
+    .set({ status: "paid", actualAmount: amount, paidOn: on })
+    .where(and(eq(entries.id, id), ne(entries.status, "paid")))
+    .returning({ id: entries.id });
+  return updated.length > 0;
+}
+
+/** Omite un gasto fijo solo en su mes. No toca uno ya pagado. */
+export async function skipEntry(tx: Transaction, entry: Entry): Promise<void> {
+  const id = await ensureSaved(tx, entry);
+  await tx
+    .update(entries)
+    .set({ status: "skipped" })
+    .where(and(eq(entries.id, id), ne(entries.status, "paid")));
+}
+
+/** Deja pendiente un gasto pagado u omitido, como estaba antes. */
+export async function undoEntry(tx: Transaction, entry: Entry): Promise<void> {
+  if (!entry.id) return;
+  const planned = await calculatedAmount(tx, entry);
+  if (
+    entry.recurringExpenseId &&
+    (planned ?? entry.plannedAmount) === entry.plannedAmount
+  ) {
+    // Sin cambios propios: vuelve a calcularse y sigue los cambios de precio.
+    return deleteEntry(tx, entry);
+  }
+  await tx
+    .update(entries)
+    .set({ status: "pending", actualAmount: null, paidOn: null })
+    .where(eq(entries.id, entry.id));
+}
+
+/** Corrige un pago: cuánto fue y cuándo. */
+export async function correctPayment(
+  tx: Transaction,
+  entry: Entry,
+  { amount, on, name = entry.name }: Payment & { name?: string },
 ): Promise<void> {
+  if (!entry.id) return;
+  await tx
+    .update(entries)
+    .set({ name, actualAmount: amount, paidOn: on })
+    .where(and(eq(entries.id, entry.id), eq(entries.status, "paid")));
+}
+
+/** Corrige un gasto suelto que sigue pendiente. */
+export async function correctPending(
+  tx: Transaction,
+  entry: Entry,
+  changes: { name: string; amount: Money; dueOn: IsoDate | null },
+): Promise<void> {
+  if (!entry.id) return;
+  await tx
+    .update(entries)
+    .set({
+      name: changes.name,
+      plannedAmount: changes.amount,
+      dueOn: changes.dueOn,
+    })
+    .where(and(eq(entries.id, entry.id), eq(entries.status, "pending")));
+}
+
+/** Cambia el valor de un gasto fijo solo en su mes. */
+export async function setMonthAmount(
+  tx: Transaction,
+  entry: Entry,
+  amount: Money,
+): Promise<void> {
+  if ((await calculatedAmount(tx, entry)) === amount) {
+    return deleteEntry(tx, entry);
+  }
+  const id = await ensureSaved(tx, entry);
+  await tx
+    .update(entries)
+    .set({ plannedAmount: amount })
+    .where(and(eq(entries.id, id), eq(entries.status, "pending")));
+}
+
+export async function deleteEntry(
+  tx: Transaction,
+  entry: Entry,
+): Promise<void> {
+  if (entry.id) await tx.delete(entries).where(eq(entries.id, entry.id));
+}
+
+/** Guarda un gasto fijo calculado. Si ya estaba guardado, usa ese registro. */
+async function ensureSaved(tx: Transaction, entry: Entry): Promise<string> {
+  if (entry.id) return entry.id;
+  const { recurringExpenseId, month, name, plannedAmount } = entry;
+  if (!recurringExpenseId) throw new Error("El gasto no está guardado");
   await tx
     .insert(entries)
-    .values(entry)
-    .onConflictDoUpdate({
+    .values({ recurringExpenseId, month, name, plannedAmount })
+    .onConflictDoNothing({
       target: [entries.recurringExpenseId, entries.month],
-      targetWhere: isNotNull(entries.recurringExpenseId),
-      set: {
-        plannedAmount: entry.plannedAmount,
-        actualAmount: entry.actualAmount ?? null,
-        status: entry.status ?? "pending",
-        dueOn: entry.dueOn ?? null,
-        paidOn: entry.paidOn ?? null,
-      },
+      where: isNotNull(entries.recurringExpenseId),
     });
+  const [{ id }] = await tx
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        eq(entries.recurringExpenseId, recurringExpenseId),
+        eq(entries.month, month),
+      ),
+    );
+  return id;
+}
+
+/** Lo que valdría el gasto fijo ese mes si no tuviera nada guardado. */
+async function calculatedAmount(
+  tx: Transaction,
+  entry: Entry,
+): Promise<Money | null> {
+  const recurring = await listRecurring(tx);
+  const expense = recurring.find((e) => e.id === entry.recurringExpenseId);
+  return expense ? recurringAmountForMonth(expense, entry.month) : null;
 }

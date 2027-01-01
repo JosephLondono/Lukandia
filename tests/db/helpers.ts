@@ -1,6 +1,8 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { connect } from "../../src/data/connect";
+import type { Transaction } from "../../src/data/run-as-user";
+import { entries } from "../../src/data/schema";
 import { parseEnv } from "../../src/env-schema";
 
 export const env = parseEnv(process.env);
@@ -30,4 +32,12 @@ export async function rejection(work: Promise<unknown>) {
     const cause = ((error as Error).cause ?? error) as postgres.PostgresError;
     return cause.constraint_name ?? cause.code;
   }
+}
+
+/** Guarda tal cual un gasto fijo de un mes, para preparar las pruebas. */
+export async function saveRecurringEntry(
+  tx: Transaction,
+  entry: typeof entries.$inferInsert & { recurringExpenseId: string },
+) {
+  await tx.insert(entries).values(entry);
 }
