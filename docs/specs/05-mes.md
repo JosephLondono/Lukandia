@@ -18,6 +18,7 @@ Flechas para cambiar de mes, y un botón para volver al actual.
 | Acción | Cómo |
 |---|---|
 | Pagar | Un toque en el gasto y confirmar. El monto viene escrito y se puede cambiar |
+| Pagar un grupo | Botón "Pagar" del grupo y confirmar. Van todos marcados; se puede quitar alguno o cambiar su monto. Se paga todo o nada |
 | Agregar gasto | Botón `+`: nombre y monto. Queda pagado hoy, salvo que se marque pendiente |
 | Agregar ingreso extra | Desde el mismo botón `+` |
 | Recibir salario | Igual que pagar; se puede corregir el monto |
