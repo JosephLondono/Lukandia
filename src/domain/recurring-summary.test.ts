@@ -40,6 +40,20 @@ test("el total de un grupo es la suma de sus gastos", () => {
   expect(ended.map((item) => item.name)).toEqual(["Gimnasio"]);
 });
 
+test("junta los grupos que solo cambian en mayúsculas", () => {
+  const { groups } = summarizeRecurring(
+    [
+      expense("Frutas", "Mercado", 10),
+      expense("Aseo", "mercado", 5),
+      expense("Carne", "Mercado", 20),
+    ],
+    "2030-03-01",
+  );
+  expect(groups.map((group) => [group.name, group.total])).toEqual([
+    ["Mercado", 35],
+  ]);
+});
+
 test("un gasto cuenta hasta su último mes y deja de aparecer después", () => {
   const totalOf = (month: string) =>
     summarizeRecurring(all, month).groups.find((g) => g.name === "Servicios")

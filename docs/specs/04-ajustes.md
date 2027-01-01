@@ -24,7 +24,7 @@
 ## Gastos fijos
 
 - Nombre, valor, mes de inicio, mes final opcional y grupo opcional.
-- El **grupo** suma varios gastos bajo un nombre, como hacía el Excel.
+- El **grupo** suma varios gastos bajo un nombre, como hacía el Excel. No se repite: mayúsculas, tildes y espacios no crean otro.
 - "Cambiar valor" pide desde qué mes, y muestra el antes y el después.
 - "Terminar" fija el último mes; no borra los anteriores. Se puede reactivar quitándolo en "Corregir datos".
 - "Borrar" es para un gasto creado por error. Si ya tiene pagos, solo se puede terminar.

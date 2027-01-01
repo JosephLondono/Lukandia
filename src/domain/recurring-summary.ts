@@ -1,4 +1,5 @@
 import { type Month, monthOf } from "./dates";
+import { groupKey, uniqueGroups } from "./groups";
 import { type Money, sum } from "./money";
 import type { Recurring } from "./month-view";
 import { recurringAmountForMonth } from "./recurring";
@@ -28,15 +29,19 @@ export function summarizeRecurring<T extends Recurring>(
     else ended.push(expense);
   }
 
-  const names = [...new Set(active.map((item) => item.expense.groupName))];
-  const groups = names.toSorted(compareGroups).map((name) => {
-    const items = active.filter((item) => item.expense.groupName === name);
-    return { name, total: sum(items.map((item) => item.amount)), items };
-  });
+  const names = uniqueGroups(
+    active.flatMap((item) => item.expense.groupName ?? []),
+  );
+  const groups = [...names, null]
+    .map((name) => {
+      const items = active.filter((item) => inGroup(item.expense, name));
+      return { name, total: sum(items.map((item) => item.amount)), items };
+    })
+    .filter((group) => group.items.length > 0);
   return { total: sum(groups.map((g) => g.total)), groups, upcoming, ended };
 }
 
-function compareGroups(a: string | null, b: string | null): number {
-  if (a === null) return b === null ? 0 : 1;
-  return b === null ? -1 : a.localeCompare(b, "es");
+function inGroup({ groupName }: Recurring, name: string | null): boolean {
+  if (groupName === null || name === null) return groupName === name;
+  return groupKey(groupName) === groupKey(name);
 }

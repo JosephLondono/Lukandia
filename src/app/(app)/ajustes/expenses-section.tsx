@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/button";
 import { Sheet } from "@/components/sheet";
 import { type IsoDate, type Month, monthOf } from "@/domain/dates";
+import { uniqueGroups } from "@/domain/groups";
 import { formatMoney } from "@/domain/money";
 import { summarizeRecurring } from "@/domain/recurring-summary";
 import { formatMonth } from "@/lib/dates-es";
@@ -24,9 +25,9 @@ export function ExpensesSection({
     month,
   );
   const opened = recurring.find((expense) => expense.id === openId);
-  const groupNames = [
-    ...new Set(recurring.flatMap((expense) => expense.groupName ?? [])),
-  ].sort();
+  const groupNames = uniqueGroups(
+    recurring.flatMap((expense) => expense.groupName ?? []),
+  );
 
   return (
     <section aria-labelledby="expenses">

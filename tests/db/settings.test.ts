@@ -68,6 +68,23 @@ afterAll(async () => {
 });
 
 describe("gastos fijos", () => {
+  test("un grupo que ya existe se reutiliza, sin importar mayúsculas", async () => {
+    const groups = await run(async (tx) => {
+      const add = (groupName: string) =>
+        createRecurring(tx, { ...details, groupName, amount: 1 });
+      await add("Mercado");
+      const second = await add(" mercado ");
+      await updateRecurring(tx, id, { ...details, groupName: "MERCADO" });
+      const before = (await listRecurring(tx)).map((e) => e.groupName);
+      await updateRecurring(tx, second, { ...details, groupName: "Otro" });
+      await updateRecurring(tx, second, { ...details, groupName: "otro" });
+      const after = (await listRecurring(tx)).find((e) => e.id === second);
+      return [...before, after?.groupName];
+    });
+    // El último no tenía más gastos en su grupo: se puede reescribir.
+    expect(groups).toEqual(["Mercado", "Mercado", "Mercado", "otro"]);
+  });
+
   test("terminar quita lo pendiente posterior y conserva lo pagado", async () => {
     await save("2030-05-01", "paid");
     await save("2030-06-01", "skipped");

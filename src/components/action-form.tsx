@@ -17,7 +17,8 @@ function useAction(action: Action, onDone: () => void) {
     startTransition(async () => {
       const problem = await attempt(action, data);
       if (problem) setError(problem);
-      else onDone();
+      // Se cierra junto con la lista ya actualizada, no un instante antes.
+      else startTransition(onDone);
     });
   }
   return { error, pending, run };

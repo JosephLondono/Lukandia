@@ -1,5 +1,6 @@
-import { and, asc, eq, gt, ne } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, ne } from "drizzle-orm";
 import type { IsoDate, Month } from "@/domain/dates";
+import { resolveGroup } from "@/domain/groups";
 import type { Money } from "@/domain/money";
 import type { Transaction } from "./run-as-user";
 import { entries, recurringAmounts, recurringExpenses } from "./schema";
@@ -46,7 +47,7 @@ export async function createRecurring(
 ): Promise<string> {
   const [{ id }] = await tx
     .insert(recurringExpenses)
-    .values(details)
+    .values({ ...details, groupName: await groupFor(tx, details) })
     .returning({ id: recurringExpenses.id });
   await setRecurringAmount(tx, id, amount, details.startsOn);
   return id;
@@ -60,7 +61,7 @@ export async function updateRecurring(
 ): Promise<void> {
   await tx
     .update(recurringExpenses)
-    .set(details)
+    .set({ ...details, groupName: await groupFor(tx, details, id) })
     .where(eq(recurringExpenses.id, id));
   const first = await firstAmount(tx, id);
   if (first && first.effectiveFrom > details.startsOn) {
@@ -133,6 +134,28 @@ export async function deleteRecurringAmount(
         eq(recurringAmounts.effectiveFrom, effectiveFrom),
       ),
     );
+}
+
+/** Si el grupo ya existe en otro gasto, usa su nombre tal como está escrito. */
+async function groupFor(
+  tx: Transaction,
+  { groupName }: RecurringDetails,
+  ownId?: string,
+): Promise<string | null> {
+  if (groupName === null) return null;
+  const rows = await tx
+    .select({ name: recurringExpenses.groupName })
+    .from(recurringExpenses)
+    .where(
+      and(
+        isNotNull(recurringExpenses.groupName),
+        ownId ? ne(recurringExpenses.id, ownId) : undefined,
+      ),
+    );
+  return resolveGroup(
+    groupName,
+    rows.flatMap((row) => row.name ?? []),
+  );
 }
 
 async function firstAmount(tx: Transaction, recurringExpenseId: string) {

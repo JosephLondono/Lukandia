@@ -4,7 +4,8 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 
 /**
  * Hoja que sube desde abajo en el celular, al alcance del pulgar, y ventana
- * centrada en el PC. Se muestra mientras esté montada.
+ * centrada en el PC. Se muestra mientras esté montada. Solo se cierra con Escape o
+ * con su botón: tocar fuera por error no debe perder lo escrito.
  */
 export function Sheet({
   title,
@@ -26,15 +27,10 @@ export function Sheet({
   }, []);
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape ya cierra el dialog.
     <dialog
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      onClick={(event) => {
-        // El fondo oscuro cuenta como el propio dialog.
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}
       className="mx-auto mt-auto mb-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-surface text-foreground backdrop:bg-black/50 md:my-auto md:max-w-md md:rounded-2xl"
     >
       <div className="px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
