@@ -6,5 +6,5 @@ export default defineConfig({
   schema: "./src/data/schema.ts",
   out: "./supabase/migrations",
   migrations: { prefix: "supabase" },
-  schemaFilter: ["public"],
+  schemaFilter: ["public", "app_private"],
 });

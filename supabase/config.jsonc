@@ -22,7 +22,24 @@
     "site_url": "http://localhost:3000",
     "additional_redirect_urls": ["http://localhost:3000/auth/callback"],
     "enable_signup": true,
-    "enable_anonymous_sign_ins": false
+    "enable_anonymous_sign_ins": false,
+
+    // Solo se registran los correos de app_private.allowed_emails, y con Google.
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/app_private/before_user_created"
+      }
+    },
+
+    // Los valores van en supabase/.env (ver supabase/.env.example).
+    "external": {
+      "google": {
+        "enabled": true,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
+      }
+    }
   },
 
   // Servicios que la app no usa.

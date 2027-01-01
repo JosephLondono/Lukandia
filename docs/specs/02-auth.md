@@ -23,7 +23,7 @@ Fuera: contraseñas, otros proveedores, perfil editable y configuración de prod
 
 ## Decisiones propuestas
 
-1. **Lista de correos en la base:** una función rechaza el registro de cualquier correo que no esté en la lista. El correo no se escribe en el código; se agrega con `bun run db:allow <correo>`.
+1. **Lista de correos en la base:** una función rechaza el registro de cualquier correo que no esté en la lista. El correo no se escribe en el código; se agrega con `bun run db:allow <correo>`. La función también rechaza cualquier registro que no venga de Google.
 2. **Doble protección:** `src/proxy.ts` renueva la sesión y redirige; además, cada consulta y acción del servidor vuelve a comprobar el usuario.
 3. **Identidad con `getClaims()`**, que valida la sesión. `getSession()` no es de fiar en el servidor.
 4. **Usuario en la base:** `withUser()` ejecuta las consultas de Drizzle dentro de una transacción con el usuario de la sesión, para que RLS se aplique.
@@ -41,12 +41,21 @@ Con la cuenta personal, en <https://console.cloud.google.com>:
 4. Crear un cliente OAuth de tipo aplicación web:
    - Origen autorizado: `http://localhost:3000`
    - Redirección autorizada: `http://127.0.0.1:54321/auth/v1/callback`
-5. Copiar el ID y el secreto del cliente al archivo local de variables, sin pegarlos en el chat.
+5. Copiar el ID y el secreto del cliente a `supabase/.env`, sin pegarlos en el chat. Git ignora ese archivo.
 
 - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`
 - `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`
 
 Las dos se guardan como secretas. Las lee Supabase local, no la app.
+
+6. Reiniciar Supabase para que las lea: `bun run db:stop` y `bun run db:start`.
+
+### Prueba real
+
+1. Con `bun run dev`, entrar con Google **antes** de autorizar el correo: debe decir que la cuenta no tiene acceso.
+2. `bun run db:allow <correo>` y volver a entrar: debe funcionar.
+
+`bun run db:reset` borra la lista y los usuarios: después hay que autorizar el correo otra vez.
 
 ## Qué se ve de todas formas
 
@@ -56,8 +65,9 @@ El login con Google funciona con redirecciones, así que durante ese paso la bar
 
 - `src/proxy.ts`
 - `src/data/supabase.ts` (cliente, solo de servidor)
-- `src/data/auth.ts` (usuario actual) y `src/data/with-user.ts`
-- `src/app/login/page.tsx`, `src/app/auth/callback/route.ts`
+- `src/data/auth.ts` (usuario actual), `src/data/with-user.ts` y `src/data/run-as-user.ts`
+- `src/app/login/` y `src/app/auth/` (ir a Google, regreso, salir y usuario de prueba)
+- `src/lib/safe-path.ts`
 - `supabase/config.jsonc` y una migración con la lista de correos
 
 ## Pasos
@@ -72,13 +82,13 @@ El login con Google funciona con redirecciones, así que durante ese paso la bar
 
 - [ ] El correo autorizado entra con Google y sigue dentro al recargar.
 - [ ] Otro correo no puede entrar, ve un mensaje claro y no queda registrado.
-- [ ] Sin sesión, una página privada lleva a `/login`, y al entrar vuelve a ella.
-- [ ] La redirección final solo acepta rutas de la propia app.
-- [ ] Las cookies de sesión son `httpOnly`, y `secure` en producción.
-- [ ] Al salir, volver atrás no muestra datos.
-- [ ] Una consulta con `withUser()` corre con el usuario correcto, y sin sesión falla.
-- [ ] La página se ve bien en celular y PC.
-- [ ] Tests, tipos y lint pasan.
+- [x] Sin sesión, una página privada lleva a `/login`, y al entrar vuelve a ella.
+- [x] La redirección final solo acepta rutas de la propia app.
+- [x] Las cookies de sesión son `httpOnly`, y `secure` en producción.
+- [x] Al salir, volver atrás no muestra datos.
+- [x] Una consulta con `withUser()` corre con el usuario correcto, y sin sesión falla.
+- [x] La página se ve bien en celular y PC.
+- [x] Tests, tipos y lint pasan.
 
 ## Riesgos
 
