@@ -49,7 +49,7 @@ Las carpetas se crean cuando se necesiten.
 
 - **Dev:** Supabase local con el CLI y Podman (no Docker). Solo datos inventados.
 - **Prod:** un proyecto de Supabase en la nube, con los datos reales. No hay QA.
-- Las tablas se definen en Drizzle y cambian solo con las migraciones que genera en `supabase/migrations/`, nunca a mano en el panel. Primero en dev, después en prod.
+- Las tablas se definen en Drizzle y cambian solo con las migraciones que genera en `supabase/migrations/`, nunca a mano en el panel. Primero en dev; en prod las aplica la integración de Supabase con GitHub al llegar a `main`. Una migración ya fusionada no se edita: se crea otra.
 - Claude trabaja solo contra dev. No conectar el MCP ni el CLI a prod sin que el usuario lo pida.
 - Claves de dev en `.env.local`; las de prod, solo en Vercel.
 

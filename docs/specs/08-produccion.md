@@ -16,7 +16,7 @@
 
 1. **Planes gratuitos** de Supabase y Vercel.
 2. **Misma región** para la app y la base: el este de Estados Unidos, que es la que Vercel usa por defecto.
-3. **Migraciones a mano:** el usuario aprueba cada una, después de una copia de seguridad. Claude no se conecta a producción sin que se lo pidan.
+3. **Migraciones automáticas al llegar a `main`**, con la integración de Supabase con GitHub. El usuario las aprueba al fusionar el PR a `main`, y antes hace una copia de seguridad si cambian tablas con datos. Claude no se conecta a producción sin que se lo pidan.
 4. **Las vistas previas de Vercel quedan sin base de datos**, para que nunca toquen los datos reales. Sirven para saber si el build pasa; la app no abre en ellas. Los PR se prueban en local.
 5. **Instalable, pero necesita internet.** Los datos financieros no se guardan en el dispositivo.
 
@@ -36,15 +36,13 @@ Ninguna clave se pega en el chat ni se guarda en el proyecto: van en un gestor d
 ### 1. Base de datos en Supabase
 
 1. En <https://supabase.com/dashboard>, crear el proyecto `lukandia` en la región **East US (North Virginia)** y guardar la contraseña de la base. Luego, en **Integrations → Data API**, apagar **Enable Data API**.
-2. En la carpeta del proyecto, conectar el CLI. `<ref>` es el código del proyecto, que sale en su dirección:
-   ```bash
-   bun x supabase login
-   bun x supabase link --project-ref <ref>
-   bun x supabase db push --remote --dry-run
-   bun x supabase db push --remote
-   ```
-   El tercer comando solo muestra lo que haría: deben salir las tres migraciones. Sin `--remote`, actúa sobre la base local.
-3. Generar otra contraseña larga, solo con letras y números, para el usuario de la app. En **SQL Editor**, ejecutar lo siguiente y no guardar la consulta:
+2. En **Project Settings → Integrations → GitHub Integration**, autorizar GitHub y elegir este repositorio:
+   - **Working directory:** `.`
+   - **Deploy to production:** activado, con la rama `main`.
+   - **Automatic branching:** desactivado; es del plan de pago.
+
+   Desde entonces, cada vez que algo llega a `main`, Supabase aplica las migraciones nuevas. No usa `seed.sql` ni la configuración de login de `supabase/config.jsonc`, que son solo locales. No agregar un bloque `remotes` a ese archivo: haría que sí los usara.
+3. Generar otra contraseña larga, solo con letras y números, para el usuario de la app. Cuando las migraciones ya estén aplicadas, en **SQL Editor**, ejecutar una sola vez lo siguiente y no guardar la consulta:
    ```sql
    alter role app_server with password '<contraseña de la app>';
    insert into app_private.allowed_emails (email) values ('<tu correo, en minúsculas>');
@@ -84,9 +82,11 @@ El hook va antes que el primer ingreso: sin él, cualquier cuenta de Google podr
 
 ### 5. Primera copia de seguridad
 
-Con algún dato de prueba ya guardado, y antes de los reales:
+Con algún dato de prueba ya guardado, y antes de los reales. Los dos primeros comandos conectan el CLI y se hacen una sola vez; `<ref>` es el código del proyecto, que sale en su dirección:
 
 ```bash
+bun x supabase login
+bun x supabase link --project-ref <ref>
 bun run db:backup
 bun run db:restore private/copias/<archivo>.sql
 bun run db:reset
